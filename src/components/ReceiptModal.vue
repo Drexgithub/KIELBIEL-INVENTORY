@@ -2,31 +2,21 @@
   <div v-if="store.activeReceiptModal" id="receiptModal" class="modal-overlay" @click.self="store.closeReceipt">
     <div class="receipt-card printable-a4-document">
       
-      <!-- Loop over dynamically computed pages -->
-      <div 
-        v-for="page in paginatedPages" 
-        :key="page.pageIndex" 
-        class="print-page"
-        :class="{ 'first-page': page.isFirst, 'last-page': page.isLast, 'middle-page': !page.isFirst && !page.isLast }"
-      >
+      <!-- Single continuous receipt layout — browser handles page breaks naturally -->
+      <div class="print-page">
         <!-- Page Content Wrapper -->
         <div class="page-content-wrapper">
-          
-          <!-- Screen-Only Page Divider for multi-page modal preview -->
-          <div v-if="paginatedPages.length > 1 && !page.isFirst" class="page-screen-divider">
-            <span>--- Page {{ page.pageNum }} of {{ page.totalPages }} ---</span>
-          </div>
 
-          <!-- Page 1 ONLY: Company Official Header -->
-          <div v-if="page.isFirst" class="receipt-header">
+          <!-- Company Official Header -->
+          <div class="receipt-header">
             <h1 class="company-title">KIEL BIEL CONSUMER GOODS TRADING</h1>
             <p class="company-subtitle">Brgy.42 Rawis, Legazpi City</p>
             <p class="company-subtitle">Cp# 09985317204</p>
             <div class="official-invoice-tag">OFFICIAL RECEIPT / INVOICE</div>
           </div>
 
-          <!-- Page 1 ONLY: Receipt Metadata Grid (Customer, Date, Receipt No) -->
-          <div v-if="page.isFirst" class="receipt-meta-grid">
+          <!-- Receipt Metadata Grid (Customer, Date, Receipt No) -->
+          <div class="receipt-meta-grid">
             <div class="meta-column">
               <div><span class="meta-label">Customer Name:</span> <strong class="meta-val">{{ receipt.customer_name || 'Walk-in Customer' }}</strong></div>
               <div><span class="meta-label">Customer Address:</span> <span class="meta-val">{{ customerAddress }}</span></div>
@@ -41,8 +31,8 @@
           </div>
 
           <!-- Itemized Table (Frameless / No Lines between items) -->
-          <table v-if="(page.items && page.items.length) || page.isFirst" class="receipt-items-table">
-            <thead v-if="page.isFirst">
+          <table class="receipt-items-table">
+            <thead>
               <tr>
                 <th style="width: 46%; text-align: left;">ITEM DESCRIPTION</th>
                 <th style="width: 14%; text-align: center;">QTY</th>
@@ -50,8 +40,8 @@
                 <th style="width: 20%; text-align: right;">LINE TOTAL</th>
               </tr>
             </thead>
-            <tbody v-if="page.items && page.items.length">
-              <tr v-for="(item, idx) in page.items" :key="idx" class="receipt-item-row">
+            <tbody v-if="receiptItems.length">
+              <tr v-for="(item, idx) in receiptItems" :key="idx" class="receipt-item-row">
                 <td style="width: 46%; text-align: left;" class="col-desc">
                   <strong class="item-name">{{ item.item_desc }}</strong>
                 </td>
@@ -62,7 +52,7 @@
             </tbody>
 
             <!-- Fallback if receipt has zero items recorded -->
-            <tbody v-else-if="page.isFirst">
+            <tbody v-else>
               <tr>
                 <td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">No items recorded for this receipt.</td>
               </tr>
@@ -71,8 +61,11 @@
 
         </div>
 
-        <!-- Final Page Only: Totals and Signatures Anchor -->
-        <div v-if="page.isLast" class="page-bottom-anchor">
+        <!-- Spacer: pushes footer to bottom of the last printed page -->
+        <div class="print-spacer"></div>
+
+        <!-- Totals and Signatures — anchored to bottom of last page -->
+        <div class="page-bottom-anchor">
           <!-- Totals Breakdown -->
           <div class="receipt-totals-container">
             <div class="receipt-totals-box">
@@ -95,7 +88,7 @@
             </div>
           </div>
 
-          <!-- Official Footer Signatures (Bottom of Final Page Only) -->
+          <!-- Official Footer Signatures -->
           <div class="receipt-footer">
             <div class="signature-section">
               <div class="sig-box">
@@ -136,7 +129,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { store } from '../store/inventoryStore.js'
 import { Printer, X, ArrowRight, Trash2, Edit3 } from 'lucide-vue-next'
@@ -196,150 +189,80 @@ const customerAddress = computed(() => {
   return found ? (found.address || 'Store Direct') : 'Store Direct'
 })
 
-// Dynamic Pagination Algorithm calibrated to fully occupy A4 paper without empty gaps
-function estimateItemHeight(item) {
-  const desc = (item.item_desc || '').trim()
-  // With 12.5px font, 0.40rem vertical padding, line-height 1.1:
-  // Base 1-line item height is ~27px
-  const lines = Math.max(1, Math.ceil(desc.length / 45))
-  return 27 + (lines - 1) * 14
-}
-
-const paginatedPages = computed(() => {
-  const items = receipt.value.items || []
-  if (!items.length) {
-    return [{
-      pageIndex: 0,
-      pageNum: 1,
-      totalPages: 1,
-      isFirst: true,
-      isLast: true,
-      items: []
-    }]
-  }
-
-  // Exact Printable Page Capacity Units (A4 portrait = 297mm = 1122.5px):
-  // Margins: 10mm top + 10mm bottom = 20mm = ~76px
-  // Usable printable height: ~1046px.
-  // 1030px gives ~98.5% page coverage, filling white space on every page
-  const TOTAL_PAGE_CAPACITY = 1030
-  const PAGE_1_HEADER_SPACE = 260 // Company Header (~120px) + Meta Grid (~110px) + Table <thead> (~30px)
-  const TABLE_HEADER_SPACE = 0    // No Table <thead> on Page 2+
-  const TOTALS_AND_SIG_SPACE = 185 // Subtotal, Grand Total, Signatures (~185px)
-
-  // Case 1: All items fit comfortably on a single page (~21 items max)
-  const singlePageItemCap = TOTAL_PAGE_CAPACITY - PAGE_1_HEADER_SPACE - TOTALS_AND_SIG_SPACE // ~585px
-  let totalAllItemsHeight = 0
-  for (const it of items) {
-    totalAllItemsHeight += estimateItemHeight(it)
-  }
-
-  if (totalAllItemsHeight <= singlePageItemCap) {
-    return [{
-      pageIndex: 0,
-      pageNum: 1,
-      totalPages: 1,
-      isFirst: true,
-      isLast: true,
-      items: items
-    }]
-  }
-
-  // Case 2: Multi-page receipt calculation
-  const pages = []
-  let currentIndex = 0
-  let pageNum = 1
-
-  // Page 1 Capacity: ~770px (fills entire page with up to ~28 items to eliminate white space!)
-  const page1Capacity = TOTAL_PAGE_CAPACITY - PAGE_1_HEADER_SPACE
-  let currentAccumulated = 0
-  const page1Items = []
-
-  while (currentIndex < items.length) {
-    const itemH = estimateItemHeight(items[currentIndex])
-    if (currentAccumulated + itemH > page1Capacity && page1Items.length > 0) {
-      break
-    }
-    page1Items.push(items[currentIndex])
-    currentAccumulated += itemH
-    currentIndex++
-  }
-
-  pages.push({
-    pageIndex: 0,
-    pageNum: 1,
-    isFirst: true,
-    isLast: false,
-    items: page1Items
-  })
-
-  // Succeeding Pages (Page 2, Page 3, ...)
-  while (currentIndex < items.length) {
-    pageNum++
-    const remainingItems = items.slice(currentIndex)
-    let remainingHeight = 0
-    for (const it of remainingItems) {
-      remainingHeight += estimateItemHeight(it)
-    }
-
-    // Last Page Capacity (has remaining items + totals & signatures)
-    const lastPageCapacity = TOTAL_PAGE_CAPACITY - TABLE_HEADER_SPACE - TOTALS_AND_SIG_SPACE // ~845px (~31 items)
-
-    // Check if remaining items fit on this page as the LAST page
-    if (remainingHeight <= lastPageCapacity) {
-      pages.push({
-        pageIndex: pageNum - 1,
-        pageNum: pageNum,
-        isFirst: false,
-        isLast: true,
-        items: remainingItems
-      })
-      break
-    } else {
-      // Middle Page (full paper height, holds up to ~38 items to occupy full page)
-      const middlePageCapacity = TOTAL_PAGE_CAPACITY - TABLE_HEADER_SPACE // ~1030px
-      let midAccumulated = 0
-      const midItems = []
-
-      while (currentIndex < items.length) {
-        const itemH = estimateItemHeight(items[currentIndex])
-        if (midAccumulated + itemH > middlePageCapacity && midItems.length > 0) {
-          break
-        }
-        midItems.push(items[currentIndex])
-        midAccumulated += itemH
-        currentIndex++
-      }
-
-      pages.push({
-        pageIndex: pageNum - 1,
-        pageNum: pageNum,
-        isFirst: false,
-        isLast: false,
-        items: midItems
-      })
-    }
-  }
-
-  // Set totalPages on all page objects
-  const total = pages.length
-  pages.forEach(p => {
-    p.totalPages = total
-    if (p.pageIndex === total - 1) {
-      p.isLast = true
-    }
-  })
-
-  return pages
-})
+const receiptItems = computed(() => receipt.value.items || [])
 
 function printReceipt() {
   const card = document.querySelector('.receipt-card')
   if (card) card.scrollTop = 0
   window.scrollTo(0, 0)
-  setTimeout(() => {
-    window.print()
-  }, 100)
+
+  // Reset spacer before measuring
+  const spacerEl = document.querySelector('.print-spacer')
+  if (spacerEl) spacerEl.style.minHeight = '0px'
+
+  nextTick(() => {
+    calculatePrintSpacer()
+    setTimeout(() => {
+      window.print()
+      // Clean up spacer after print dialog closes
+      const sp = document.querySelector('.print-spacer')
+      if (sp) sp.style.minHeight = '0px'
+    }, 200)
+  })
+}
+
+/**
+ * Calculates the spacer height needed to push the footer (totals + signatures)
+ * to the bottom of the last printed A4 page.
+ *
+ * For single-page receipts: CSS flex: 1 on the spacer handles it automatically.
+ * For multi-page receipts: we estimate print-mode content height in mm,
+ * compute how much empty space remains on the last page, and set the spacer.
+ */
+function calculatePrintSpacer() {
+  const spacerEl = document.querySelector('.print-spacer')
+  if (!spacerEl) return
+
+  const items = receiptItems.value
+
+  // A4 printable height with @page margins 12mm top + 12mm bottom
+  // A4 = 297mm total, printable = 297 - 24 = 273mm
+  const PAGE_H_MM = 273
+
+  // Estimated print-mode section heights (mm) at 9pt font
+  const HEADER_H_MM = 28    // Company name, subtitles, invoice tag
+  const META_GRID_H_MM = 28 // Customer info grid
+  const TABLE_HEAD_H_MM = 8 // Table column headers
+  const FOOTER_H_MM = 50    // Totals box + signature lines + margins
+
+  // Each item row: 12px font, line-height 1.3 → ~15.6px text height,
+  // plus ~8px vertical padding = ~7mm per single-line row
+  const BASE_ROW_MM = 7
+  const EXTRA_LINE_MM = 5 // each additional wrapped line
+
+  let totalItemsMM = 0
+  for (const item of items) {
+    const desc = (item.item_desc || '').trim()
+    // At 12px in a ~83mm wide column, roughly 34 chars per line
+    const lines = Math.max(1, Math.ceil(desc.length / 34))
+    totalItemsMM += BASE_ROW_MM + (lines - 1) * EXTRA_LINE_MM
+  }
+
+  const contentMM = HEADER_H_MM + META_GRID_H_MM + TABLE_HEAD_H_MM + totalItemsMM
+  const totalMM = contentMM + FOOTER_H_MM
+
+  if (totalMM > PAGE_H_MM) {
+    // Multi-page: calculate remaining space on the last page
+    const totalPages = Math.ceil(totalMM / PAGE_H_MM)
+    const totalAvailMM = totalPages * PAGE_H_MM
+    // Subtract a small safety buffer so footer doesn't accidentally spill to an extra page
+    const spacerMM = Math.max(0, totalAvailMM - totalMM - 5)
+    // Convert mm to CSS px (1mm = 96/25.4 ≈ 3.7795px)
+    spacerEl.style.minHeight = (spacerMM * 3.7795) + 'px'
+  } else {
+    // Single page: CSS flex: 1 on spacer handles pushing footer to bottom
+    spacerEl.style.minHeight = '0px'
+  }
 }
 </script>
 
@@ -500,6 +423,11 @@ function printReceipt() {
   margin-top: 1rem;
 }
 
+/* Spacer — hidden on screen, flex-grows in print to push footer to bottom */
+.print-spacer {
+  display: none;
+}
+
 .receipt-totals-container {
   display: flex;
   justify-content: flex-end;
@@ -574,12 +502,12 @@ function printReceipt() {
 }
 
 /* ==================================================================== */
-/* EXACT FULL A4 PRINT STYLES (No Lines/Frames, Occupies Full Page)     */
+/* EXACT FULL A4 PRINT STYLES — Fixed font, natural page breaks        */
 /* ==================================================================== */
 @media print {
   @page {
     size: A4 portrait;
-    margin: 0mm !important;
+    margin: 12mm 15mm 12mm 15mm !important;
   }
 
   html, body {
@@ -588,6 +516,10 @@ function printReceipt() {
     background: #ffffff !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
+    /* Prevent browser from shrinking content to fit */
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
   }
 
   body * {
@@ -606,7 +538,7 @@ function printReceipt() {
     top: 0 !important;
     width: 100% !important;
     height: auto !important;
-    min-height: 100% !important;
+    min-height: auto !important;
     max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
@@ -636,39 +568,39 @@ function printReceipt() {
 
   .print-page {
     width: 100% !important;
-    min-height: auto !important;
     height: auto !important;
+    min-height: 100vh !important; /* Fill at least one full page */
     display: flex !important;
     flex-direction: column !important;
-    justify-content: flex-start !important;
-    page-break-after: always !important;
-    break-after: page !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
     box-sizing: border-box !important;
-    padding: 10mm 15mm 10mm 15mm !important;
+    padding: 0 !important;
     margin: 0 !important;
     position: relative !important;
-  }
-
-  .print-page:last-child {
-    page-break-after: avoid !important;
-    break-after: avoid !important;
+    page-break-after: auto !important;
+    break-after: auto !important;
   }
 
   .page-content-wrapper {
-    display: flex !important;
-    flex-direction: column !important;
+    flex: 0 0 auto !important;
+    display: block !important;
+  }
+
+  /* Spacer grows to fill remaining space on the last page */
+  .print-spacer {
+    display: block !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
   }
 
   .page-bottom-anchor {
-    margin-top: 1.25rem !important;
+    flex: 0 0 auto !important;
+    margin-top: 0 !important;
     padding-top: 0.5rem !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
   }
 
-  /* Company Header (Page 1 Only) */
+  /* Company Header */
   .receipt-header {
     text-align: center !important;
     border-bottom: 2px solid #000000 !important;
@@ -676,6 +608,8 @@ function printReceipt() {
     margin-bottom: 0.75rem !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
   }
 
   .company-title {
@@ -707,7 +641,7 @@ function printReceipt() {
     letter-spacing: 0.05em !important;
   }
 
-  /* Metadata Grid (Page 1 Only) */
+  /* Metadata Grid */
   .receipt-meta-grid {
     display: grid !important;
     grid-template-columns: 1.15fr 0.85fr !important;
@@ -721,6 +655,8 @@ function printReceipt() {
     line-height: 1.4 !important;
     page-break-inside: avoid !important;
     break-inside: avoid !important;
+    page-break-after: avoid !important;
+    break-after: avoid !important;
   }
 
   .meta-label {
@@ -735,7 +671,7 @@ function printReceipt() {
     font-weight: 700 !important;
   }
 
-  /* Clean, Frameless Table (NO BOX, NO VERTICAL OR ROW BORDERS) */
+  /* Clean, Frameless Table — consistent 12px font for print */
   .receipt-items-table {
     width: 100% !important;
     table-layout: fixed !important;
@@ -745,7 +681,7 @@ function printReceipt() {
   }
 
   .receipt-items-table thead {
-    display: table-row-group !important;
+    display: table-header-group !important;
   }
 
   .receipt-items-table th {
@@ -755,48 +691,49 @@ function printReceipt() {
     border-bottom: 1.5px solid #000000 !important;
     border-left: none !important;
     border-right: none !important;
-    padding: 0.65rem 0.6rem !important;
-    font-size: 11pt !important;
+    padding: 0.5rem 0.4rem !important;
+    font-size: 12px !important;
     text-transform: uppercase !important;
     font-weight: 800 !important;
     letter-spacing: 0.04em !important;
   }
 
   .receipt-items-table td {
-    padding: 0.40rem 0.4rem !important;
-    font-size: 12.5px !important;
+    padding: 4px 4px !important;
+    font-size: 12px !important;
     color: #000000 !important;
     border: none !important;
     border-top: none !important;
     border-bottom: none !important;
     border-left: none !important;
     border-right: none !important;
-    line-height: 1.1 !important;
+    line-height: 1.3 !important;
     vertical-align: middle !important;
   }
 
   .item-name {
     color: #000000 !important;
-    font-size: 12.5px !important;
+    font-size: 12px !important;
     font-weight: 700 !important;
     display: block !important;
   }
 
   .item-qty {
-    font-size: 12.5px !important;
+    font-size: 12px !important;
     font-weight: 700 !important;
   }
 
   .item-price {
-    font-size: 12.5px !important;
+    font-size: 12px !important;
     font-weight: 600 !important;
   }
 
   .item-total {
-    font-size: 12.5px !important;
+    font-size: 12px !important;
     font-weight: 700 !important;
   }
 
+  /* Allow rows to break across pages naturally, but avoid orphaned single rows */
   .receipt-items-table tr {
     page-break-inside: avoid !important;
     break-inside: avoid !important;
@@ -817,7 +754,7 @@ function printReceipt() {
     display: flex !important;
     flex-direction: column !important;
     gap: 0.35rem !important;
-    font-size: 11.5pt !important;
+    font-size: 11pt !important;
     background: transparent !important;
     border: none !important;
     padding: 0 !important;
@@ -836,7 +773,7 @@ function printReceipt() {
   }
 
   .total-row.grand-total {
-    font-size: 13.5pt !important;
+    font-size: 13pt !important;
     padding-top: 0.45rem !important;
     margin-top: 0.25rem !important;
     border-top: 1.5px solid #000000 !important;
