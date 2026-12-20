@@ -200,7 +200,7 @@
           <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 1rem;">
             <div style="display: flex; flex-direction: column; gap: 4px;">
               <label style="font-size: 0.8rem; font-weight: 600; color: #94A3B8;">SKU Code</label>
-              <input type="text" v-model="form.sku" class="form-input" placeholder="Auto" />
+              <input type="text" v-model="form.sku" @input="skuEditedManually = true" class="form-input" placeholder="Auto" />
             </div>
             <div style="display: flex; flex-direction: column; gap: 4px;">
               <label style="font-size: 0.8rem; font-weight: 600; color: #94A3B8;">Product Name *</label>
@@ -244,9 +244,9 @@
           </div>
 
           <div class="modal-footer" style="padding: 1rem 0 0 0; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; justify-content: flex-end; gap: 8px;">
-            <button type="button" class="btn-dark" @click="showModal = false">Cancel</button>
-            <button type="submit" class="btn btn-primary">
-              {{ isEditing ? 'Update Product' : 'Save Product' }}
+            <button type="button" class="btn-dark" @click="showModal = false" :disabled="isSaving">Cancel</button>
+            <button type="submit" class="btn btn-primary" :disabled="isSaving">
+              {{ isSaving ? 'Saving...' : (isEditing ? 'Update Product' : 'Save Product') }}
             </button>
           </div>
         </form>
@@ -332,7 +332,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { store } from '../store/inventoryStore.js'
 import { 
@@ -356,6 +356,12 @@ const selectedStatus = ref('')
 const showModal = ref(false)
 const isEditing = ref(false)
 const isCustomCategory = ref(false)
+const isSaving = ref(false)
+const skuEditedManually = ref(false)
+
+onMounted(async () => {
+  await store.loadAllFromSupabase()
+})
 const form = ref({
   id: null,
   sku: '',
@@ -475,9 +481,10 @@ function getStatusBadgeClass(p) {
   return 'status-completed'
 }
 
-function openAddProductModal() {
+async function openAddProductModal() {
   isEditing.value = false
   isCustomCategory.value = false
+  skuEditedManually.value = false
   const defaultCat = allCategoriesList.value[0] || store.categories[0]?.name || 'Rebisco'
   form.value = {
     id: null,
@@ -490,10 +497,16 @@ function openAddProductModal() {
     min_stock: 10
   }
   showModal.value = true
+
+  const freshSku = await store.fetchNextSkuFromDb()
+  if (!isEditing.value && showModal.value && !skuEditedManually.value) {
+    form.value.sku = freshSku
+  }
 }
 
 function editProduct(p) {
   isEditing.value = true
+  skuEditedManually.value = true
   form.value = { ...p }
   if (p.category && !allCategoriesList.value.includes(p.category)) {
     isCustomCategory.value = true
@@ -504,27 +517,39 @@ function editProduct(p) {
 }
 
 async function saveProduct() {
-  if (isEditing.value) {
-    await store.updateProduct(form.value.id, {
-      sku: form.value.sku,
-      name: form.value.name,
-      category: form.value.category,
-      quantity: form.value.quantity,
-      cost: form.value.cost,
-      price: form.value.price,
-      min_stock: form.value.min_stock
-    })
-    alert(`✅ Product "${form.value.name}" updated successfully!`)
-  } else {
-    await store.addProduct(form.value)
-    alert(`✅ Product "${form.value.name}" registered successfully with ${form.value.quantity} units!`)
+  if (isSaving.value) return
+  isSaving.value = true
+  try {
+    if (isEditing.value) {
+      await store.updateProduct(form.value.id, {
+        sku: form.value.sku,
+        name: form.value.name,
+        category: form.value.category,
+        quantity: form.value.quantity,
+        cost: form.value.cost,
+        price: form.value.price,
+        min_stock: form.value.min_stock
+      })
+      alert(`✅ Product "${form.value.name}" updated successfully!`)
+    } else {
+      const saved = await store.addProduct(form.value, { autoSku: !skuEditedManually.value })
+      alert(`✅ Product "${saved.name}" (${saved.sku}) registered successfully with ${saved.quantity} units!`)
+    }
+    showModal.value = false
+  } catch (err) {
+    alert(`❌ Failed to save product to database:\n${err.message || err}`)
+  } finally {
+    isSaving.value = false
   }
-  showModal.value = false
 }
 
 async function deleteProd(p) {
   if (confirm(`Delete product ${p.name}?`)) {
-    await store.deleteProduct(p.id)
+    try {
+      await store.deleteProduct(p.id)
+    } catch (err) {
+      alert(`❌ Failed to delete product:\n${err.message || err}`)
+    }
   }
 }
 </script>

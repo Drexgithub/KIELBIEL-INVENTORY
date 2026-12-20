@@ -666,7 +666,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { store } from '../store/inventoryStore.js'
 import { 
   Download, 
@@ -688,6 +688,10 @@ import {
 
 const search = ref('')
 const startDate = ref('')
+
+onMounted(async () => {
+  await store.loadAllFromSupabase()
+})
 const endDate = ref('')
 const activeDatePreset = ref('all')
 
@@ -1057,40 +1061,44 @@ async function saveRestock() {
     return
   }
 
-  if (restockForm.value.isNewProduct) {
-    if (!restockForm.value.newProductName.trim()) {
-      alert('Please enter a product name.')
-      return
+  try {
+    if (restockForm.value.isNewProduct) {
+      if (!restockForm.value.newProductName.trim()) {
+        alert('Please enter a product name.')
+        return
+      }
+      const typedSku = restockForm.value.newProductSku.trim()
+      const saved = await store.addProduct({
+        sku: typedSku,
+        name: restockForm.value.newProductName.trim(),
+        category: restockForm.value.category,
+        quantity: qty,
+        cost: cost,
+        price: Number(restockForm.value.newProductPrice) || (cost * 1.3),
+        min_stock: 10,
+        created_at: restockForm.value.stockDate || new Date().toISOString().slice(0, 10)
+      }, { autoSku: !typedSku })
+      alert(`✅ Product "${saved.name}" (${saved.sku}) added with ${qty} units in ${restockForm.value.category} category!\nSupplier Total Purchase & Remaining Purchase updated (+₱${(qty * cost).toFixed(2)}).`)
+    } else {
+      const prod = store.products.find(p => p.sku === restockForm.value.selectedProductSku)
+      if (!prod) {
+        alert('Selected product not found.')
+        return
+      }
+      await store.addStockToProduct(
+        prod.id || prod.sku,
+        qty,
+        cost,
+        restockForm.value.poNumber,
+        restockForm.value.notes
+      )
+      alert(`✅ Added +${qty} units to "${prod.name}"!\nSupplier Total Purchase and Remaining Purchase updated (+₱${(qty * cost).toFixed(2)}).`)
     }
-    const newSku = restockForm.value.newProductSku.trim() || store.getNextSku()
-    await store.addProduct({
-      sku: newSku,
-      name: restockForm.value.newProductName.trim(),
-      category: restockForm.value.category,
-      quantity: qty,
-      cost: cost,
-      price: Number(restockForm.value.newProductPrice) || (cost * 1.3),
-      min_stock: 10,
-      created_at: restockForm.value.stockDate || new Date().toISOString().slice(0, 10)
-    })
-    alert(`✅ Product "${restockForm.value.newProductName}" added with ${qty} units in ${restockForm.value.category} category!\nSupplier Total Purchase & Remaining Purchase updated (+₱${(qty * cost).toFixed(2)}).`)
-  } else {
-    const prod = store.products.find(p => p.sku === restockForm.value.selectedProductSku)
-    if (!prod) {
-      alert('Selected product not found.')
-      return
-    }
-    await store.addStockToProduct(
-      prod.id || prod.sku,
-      qty,
-      cost,
-      restockForm.value.poNumber,
-      restockForm.value.notes
-    )
-    alert(`✅ Added +${qty} units to "${prod.name}"!\nSupplier Total Purchase and Remaining Purchase updated (+₱${(qty * cost).toFixed(2)}).`)
-  }
 
-  showRestockModal.value = false
+    showRestockModal.value = false
+  } catch (err) {
+    alert(`❌ Failed to save to database:\n${err.message || err}`)
+  }
 }
 
 function openCategoryProductsModal(catSupplier) {

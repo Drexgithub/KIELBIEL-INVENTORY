@@ -138,10 +138,14 @@ function getMarginPercent(p) {
   return ((p.price - p.cost) / p.price) * 100
 }
 
-function updateProductPricing(p) {
+async function updateProductPricing(p) {
   if (p.cost === null || p.cost === undefined || isNaN(p.cost) || p.cost < 0) p.cost = 0
   if (p.price === null || p.price === undefined || isNaN(p.price) || p.price < 0) p.price = 0
-  store.updateProduct(p)
-  alert(`Updated pricing for "${p.name}"!\nCost: ₱${Number(p.cost).toFixed(2)} | Selling Price: ₱${Number(p.price).toFixed(2)}`)
+  try {
+    await store.updateProduct(p)
+    alert(`Updated pricing for "${p.name}"!\nCost: ₱${Number(p.cost).toFixed(2)} | Selling Price: ₱${Number(p.price).toFixed(2)}`)
+  } catch (err) {
+    alert(`❌ Failed to update pricing for "${p.name}":\n${err.message || err}`)
+  }
 }
 </script>

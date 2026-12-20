@@ -1,6 +1,65 @@
 import { reactive } from 'vue'
 import { supabase } from '../supabase.js'
 
+let activeLoadPromise = null
+
+async function fetchAllSupabaseRows(buildQuery, pageSize = 1000) {
+  const allRows = []
+  let from = 0
+  while (true) {
+    const { data, error } = await buildQuery().range(from, from + pageSize - 1)
+    if (error) {
+      return { data: null, error }
+    }
+    if (!data || data.length === 0) {
+      break
+    }
+    allRows.push(...data)
+    if (data.length < pageSize) {
+      break
+    }
+    from += pageSize
+  }
+  return { data: allRows, error: null }
+}
+
+function computeNextSkuFromList(rows) {
+  let maxNum = 1000
+  if (Array.isArray(rows)) {
+    for (const p of rows) {
+      if (!p || !p.sku) continue
+      const match = String(p.sku).match(/SKU-(\d+)/i)
+      if (match) {
+        const num = parseInt(match[1], 10)
+        if (!isNaN(num) && num < 1000000 && num > maxNum) {
+          maxNum = num
+        }
+      }
+    }
+  }
+  return `SKU-${maxNum + 1}`
+}
+
+function normalizeProductRow(p) {
+  const qty = Number(p.quantity || 0)
+  const minStock = Number(p.min_stock || 10)
+  const computedStatus = qty === 0 ? 'Out of Stock' : (qty <= minStock ? 'Low Stock' : 'In Stock')
+  return {
+    id: p.id,
+    sku: p.sku,
+    name: p.name,
+    category: p.category,
+    cost: Number(p.cost || p.cost_price || 0),
+    price: Number(p.price || p.selling_price || 0),
+    quantity: qty,
+    min_stock: minStock,
+    status: computedStatus,
+    created_at: p.created_at
+      ? (typeof p.created_at === 'string' ? p.created_at.slice(0, 10) : new Date(p.created_at).toISOString().slice(0, 10))
+      : new Date().toISOString().slice(0, 10)
+  }
+}
+
 export const store = reactive({
   currentUser: (() => {
     try {
@@ -402,145 +461,149 @@ export const store = reactive({
   // ====================================================================
   async loadAllFromSupabase() {
     if (!supabase) return
+    if (activeLoadPromise) return activeLoadPromise
 
-    try {
-      // 1. Fetch Products
-      const { data: prods, error: prodErr } = await supabase.from('products').select('*').order('id', { ascending: false })
-      if (!prodErr && prods) {
-        this.products = prods.map(p => {
-          const qty = Number(p.quantity || 0)
-          const minStock = Number(p.min_stock || 10)
-          const computedStatus = qty === 0 ? 'Out of Stock' : (qty <= minStock ? 'Low Stock' : 'In Stock')
-          return {
-            id: p.id,
-            sku: p.sku,
-            name: p.name,
-            category: p.category,
-            cost: Number(p.cost || p.cost_price || 0),
-            price: Number(p.price || p.selling_price || 0),
-            quantity: qty,
-            min_stock: minStock,
-            status: computedStatus,
-            created_at: p.created_at ? (typeof p.created_at === 'string' ? p.created_at.slice(0, 10) : new Date(p.created_at).toISOString().slice(0, 10)) : new Date().toISOString().slice(0, 10)
-          }
-        })
+    activeLoadPromise = (async () => {
+      try {
+        // 1. Fetch ALL Products using range pagination so catalog > 1000 rows is never truncated
+        const { data: prods, error: prodErr } = await fetchAllSupabaseRows(() =>
+          supabase.from('products').select('*').order('id', { ascending: false })
+        )
+        if (prodErr) {
+          console.error('Supabase products fetch error:', prodErr)
+        } else if (prods) {
+          this.products = prods.map(normalizeProductRow)
+        }
+
+        // 2. Fetch ALL Receipts & Receipt Items with relational join and range pagination
+        const { data: recs, error: recErr } = await fetchAllSupabaseRows(() =>
+          supabase
+            .from('receipts')
+            .select('*, receipt_items(*)')
+            .order('created_at', { ascending: false })
+            .order('receipt_no', { ascending: false })
+        )
+
+        if (recErr) {
+          console.error('Supabase receipts fetch error:', recErr)
+        } else if (recs) {
+          this.receipts = recs.map(r => {
+            const receiptItems = r.receipt_items || []
+            const itemsSum = receiptItems.reduce((acc, it) => acc + Number(it.line_total || 0), 0)
+            const discount = Number(r.discount || 0)
+            const tax = Number(r.tax || 0)
+            const subtotal = itemsSum > 0 ? itemsSum : Number(r.subtotal || 0)
+            const grandTotal = itemsSum > 0 ? (itemsSum - discount + tax) : Number(r.grand_total || 0)
+
+            return {
+              receipt_no: r.receipt_no,
+              invoice_no: r.invoice_no,
+              customer_name: r.customer_name,
+              cashier_name: r.cashier_name,
+              payment_method: r.payment_method,
+              subtotal: subtotal,
+              discount: discount,
+              tax: tax,
+              grand_total: grandTotal,
+              status: r.status === 'Paid' ? 'Paid' : (r.status === 'Refunded' ? 'Refunded' : 'Unpaid'),
+              created_at: r.created_at ? new Date(r.created_at).toLocaleString() : new Date().toLocaleString(),
+              raw_created_at: r.created_at || new Date().toISOString(),
+              items: receiptItems.map(i => ({
+                item_desc: i.item_desc,
+                quantity: Number(i.quantity),
+                unit_price: Number(i.unit_price),
+                line_total: Number(i.line_total)
+              }))
+            }
+          })
+        }
+
+        // 3. Fetch Categories
+        const { data: cats, error: catErr } = await supabase.from('categories').select('*').order('name', { ascending: true })
+        if (!catErr && cats) {
+          this.categories = cats.map(c => ({
+            id: c.id,
+            name: c.name,
+            description: c.description || ''
+          }))
+        }
+
+        // 4. Fetch Suppliers
+        const { data: sups, error: supErr } = await supabase.from('suppliers').select('*').order('id', { ascending: false })
+        if (!supErr && sups) {
+          this.suppliers = sups.map(s => ({
+            id: s.supplier_code,
+            code: s.supplier_code,
+            name: s.name,
+            contact: s.contact_person || '',
+            email: s.email || '',
+            phone: s.phone || '',
+            category: s.category || 'General',
+            totalPurchase: Number(s.total_purchase || 0),
+            totalOrders: Number(s.total_orders || 0),
+            status: s.status || 'Active',
+            address: s.address || ''
+          }))
+        }
+
+        // 5. Fetch Supplier Purchases
+        const { data: purs, error: purErr } = await fetchAllSupabaseRows(() =>
+          supabase.from('supplier_purchases').select('*').order('purchase_date', { ascending: false }).order('id', { ascending: false })
+        )
+        if (!purErr && purs) {
+          this.purchases = purs.map(p => ({
+            id: 'PUR-' + p.id,
+            supplierCode: p.supplier_code,
+            poNumber: p.po_number,
+            date: p.purchase_date,
+            items: p.item_description,
+            amount: Number(p.amount),
+            method: p.payment_method || 'Bank Transfer',
+            status: p.status || 'Paid'
+          }))
+        }
+
+        // 6. Fetch Customers
+        const { data: custs, error: custErr } = await supabase.from('customers').select('*').order('id', { ascending: false })
+        if (!custErr && custs && custs.length > 0) {
+          this.customers = custs.map(c => ({
+            id: c.id,
+            name: c.name,
+            email: c.email || '',
+            phone: c.phone || '',
+            category: c.category || 'Retail',
+            address: c.address || '',
+            totalSpent: Number(c.total_spent || 0),
+            totalOrders: Number(c.total_orders || 0)
+          }))
+        }
+      } catch (err) {
+        console.error('Error fetching Supabase data:', err)
+      } finally {
+        activeLoadPromise = null
       }
+    })()
 
-      // 2. Fetch Receipts & Receipt Items (relational join so receipt items are never capped by the 1000-row limit)
-      const { data: recs, error: recErr } = await supabase
-        .from('receipts')
-        .select('*, receipt_items(*)')
-        .order('created_at', { ascending: false })
-
-      if (!recErr && recs) {
-        this.receipts = recs.map(r => {
-          const receiptItems = r.receipt_items || []
-          const itemsSum = receiptItems.reduce((acc, it) => acc + Number(it.line_total || 0), 0)
-          const discount = Number(r.discount || 0)
-          const tax = Number(r.tax || 0)
-          const subtotal = itemsSum > 0 ? itemsSum : Number(r.subtotal || 0)
-          const grandTotal = itemsSum > 0 ? (itemsSum - discount + tax) : Number(r.grand_total || 0)
-
-          return {
-            receipt_no: r.receipt_no,
-            invoice_no: r.invoice_no,
-            customer_name: r.customer_name,
-            cashier_name: r.cashier_name,
-            payment_method: r.payment_method,
-            subtotal: subtotal,
-            discount: discount,
-            tax: tax,
-            grand_total: grandTotal,
-            status: r.status === 'Paid' ? 'Paid' : (r.status === 'Refunded' ? 'Refunded' : 'Unpaid'),
-            created_at: r.created_at ? new Date(r.created_at).toLocaleString() : new Date().toLocaleString(),
-            raw_created_at: r.created_at || new Date().toISOString(),
-            items: receiptItems.map(i => ({
-              item_desc: i.item_desc,
-              quantity: Number(i.quantity),
-              unit_price: Number(i.unit_price),
-              line_total: Number(i.line_total)
-            }))
-          }
-        })
-      }
-
-      // 3. Fetch Categories
-      const { data: cats, error: catErr } = await supabase.from('categories').select('*').order('name', { ascending: true })
-      if (!catErr && cats) {
-        this.categories = cats.map(c => ({
-          id: c.id,
-          name: c.name,
-          description: c.description || ''
-        }))
-      }
-
-      // 4. Fetch Suppliers
-      const { data: sups, error: supErr } = await supabase.from('suppliers').select('*').order('id', { ascending: false })
-      if (!supErr && sups) {
-        this.suppliers = sups.map(s => ({
-          id: s.supplier_code,
-          code: s.supplier_code,
-          name: s.name,
-          contact: s.contact_person || '',
-          email: s.email || '',
-          phone: s.phone || '',
-          category: s.category || 'General',
-          totalPurchase: Number(s.total_purchase || 0),
-          totalOrders: Number(s.total_orders || 0),
-          status: s.status || 'Active',
-          address: s.address || ''
-        }))
-      }
-
-      // 5. Fetch Supplier Purchases
-      const { data: purs, error: purErr } = await supabase.from('supplier_purchases').select('*').order('purchase_date', { ascending: false })
-      if (!purErr && purs) {
-        this.purchases = purs.map(p => ({
-          id: 'PUR-' + p.id,
-          supplierCode: p.supplier_code,
-          poNumber: p.po_number,
-          date: p.purchase_date,
-          items: p.item_description,
-          amount: Number(p.amount),
-          method: p.payment_method || 'Bank Transfer',
-          status: p.status || 'Paid'
-        }))
-      }
-
-      // 6. Fetch Customers
-      const { data: custs, error: custErr } = await supabase.from('customers').select('*').order('id', { ascending: false })
-      if (!custErr && custs && custs.length > 0) {
-        this.customers = custs.map(c => ({
-          id: c.id,
-          name: c.name,
-          email: c.email || '',
-          phone: c.phone || '',
-          category: c.category || 'Retail',
-          address: c.address || '',
-          totalSpent: Number(c.total_spent || 0),
-          totalOrders: Number(c.total_orders || 0)
-        }))
-      }
-    } catch (err) {
-      console.error('Error fetching Supabase data:', err)
-    }
+    return activeLoadPromise
   },
 
   getNextSku() {
-    let maxNum = 1000
-    if (this.products && this.products.length > 0) {
-      for (const p of this.products) {
-        if (!p.sku) continue
-        const match = String(p.sku).match(/SKU-(\d+)/i)
-        if (match) {
-          const num = parseInt(match[1], 10)
-          if (!isNaN(num) && num < 1000000 && num > maxNum) {
-            maxNum = num
-          }
-        }
+    return computeNextSkuFromList(this.products)
+  },
+
+  async fetchNextSkuFromDb() {
+    if (!supabase) return this.getNextSku()
+    try {
+      const { data, error } = await fetchAllSupabaseRows(() =>
+        supabase.from('products').select('sku').order('id', { ascending: false })
+      )
+      if (!error && data) {
+        return computeNextSkuFromList(data)
       }
+    } catch (err) {
+      console.error('Error computing next SKU from database:', err)
     }
-    return `SKU-${maxNum + 1}`
+    return this.getNextSku()
   },
 
   // ====================================================================
@@ -648,13 +711,28 @@ export const store = reactive({
     return await this.addStockToProduct(productIdOrSku, quantityToAdd, unitCost, poNumber, notes)
   },
 
-  async addProduct(product) {
-    const qty = Number(product.quantity) || 0
-    const minStock = Number(product.min_stock) || 10
+  async addProduct(product, options = {}) {
+    const name = String(product.name || '').trim()
+    if (!name) {
+      throw new Error('Product name is required.')
+    }
+
+    const rawQty = Number(product.quantity ?? 0)
+    if (isNaN(rawQty) || rawQty < 0 || !Number.isInteger(rawQty)) {
+      throw new Error('Initial stock quantity must be a whole number (0 or greater).')
+    }
+
+    const qty = rawQty
+    const minStock = Math.max(1, Math.trunc(Number(product.min_stock) || 10))
     const status = qty === 0 ? 'Out of Stock' : (qty <= minStock ? 'Low Stock' : 'In Stock')
-    const finalSku = (product.sku && String(product.sku).trim()) ? String(product.sku).trim() : this.getNextSku()
     const catName = (product.category && String(product.category).trim()) ? String(product.category).trim() : 'General'
     const today = product.created_at || new Date().toISOString().slice(0, 10)
+
+    const rawSku = product.sku ? String(product.sku).trim() : ''
+    const useAutoSku = Boolean(options.autoSku) || !rawSku
+    const finalSku = (supabase && useAutoSku)
+      ? await this.fetchNextSkuFromDb()
+      : (rawSku || this.getNextSku())
 
     // Auto-register category if not existing
     const catExists = this.categories.some(c => c.name.toLowerCase() === catName.toLowerCase())
@@ -662,14 +740,19 @@ export const store = reactive({
       this.categories.push({ id: Date.now(), name: catName, description: `${catName} product line` })
       if (supabase) {
         try {
-          await supabase.from('categories').insert([{ name: catName, description: `${catName} product line` }])
-        } catch (e) {}
+          const { error: catErr } = await supabase.from('categories').insert([{ name: catName, description: `${catName} product line` }])
+          if (catErr && catErr.code !== '23505') {
+            console.error('Supabase auto-register category error:', catErr)
+          }
+        } catch (e) {
+          console.error('Supabase auto-register category exception:', e)
+        }
       }
     }
 
     const newProd = {
       sku: finalSku,
-      name: product.name,
+      name: name,
       category: catName,
       quantity: qty,
       cost: Number(product.cost) || 0,
@@ -679,7 +762,38 @@ export const store = reactive({
       created_at: today
     }
 
-    // If initial quantity > 0, also log initial stock purchase for supplier ledger
+    let savedProduct = null
+
+    if (supabase) {
+      let { data, error } = await supabase.from('products').insert([newProd]).select()
+
+      // If auto-generated SKU raced with another insert, refresh max SKU from DB and retry once
+      if (error && error.code === '23505' && useAutoSku) {
+        newProd.sku = await this.fetchNextSkuFromDb()
+        ;({ data, error } = await supabase.from('products').insert([newProd]).select())
+      }
+
+      if (error) {
+        console.error('Supabase addProduct error:', error)
+        if (error.code === '23505') {
+          throw new Error(`SKU "${newProd.sku}" already exists in the database. Please use a different SKU or leave it auto-generated.`)
+        }
+        throw new Error(error.message || 'Database rejected the new product.')
+      }
+
+      if (!data || !data.length) {
+        throw new Error('Database did not confirm saving the product.')
+      }
+
+      savedProduct = normalizeProductRow(data[0])
+      this.products.unshift(savedProduct)
+    } else {
+      // Offline / non-Supabase fallback
+      savedProduct = { id: Date.now(), ...newProd }
+      this.products.unshift(savedProduct)
+    }
+
+    // Log initial stock purchase only after product save succeeds
     if (qty > 0) {
       const supCode = `SUP-${catName.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5) || 'GEN'}`
       const initialAmount = qty * (Number(product.cost) || 0)
@@ -688,32 +802,16 @@ export const store = reactive({
         supplierCode: supCode,
         poNumber: 'PO-' + Date.now().toString().slice(-6),
         date: today,
-        productSku: finalSku,
-        productName: product.name,
-        items: `Initial Catalog Stock: ${qty}x ${product.name}`,
+        productSku: savedProduct.sku,
+        productName: savedProduct.name,
+        items: `Initial Catalog Stock: ${qty}x ${savedProduct.name}`,
         amount: initialAmount,
         method: 'Inventory Setup',
         status: 'Completed'
       })
     }
 
-    if (supabase) {
-      try {
-        const { data, error } = await supabase.from('products').insert([newProd]).select()
-        if (!error && data && data.length) {
-          this.products.unshift({
-            ...data[0],
-            status: status
-          })
-          return
-        }
-      } catch (err) {
-        console.error('Supabase addProduct error:', err)
-      }
-    }
-
-    // Local reactive fallback
-    this.products.unshift({ id: Date.now(), ...newProd })
+    return savedProduct
   },
 
   async updateProduct(idOrProduct, maybeFields = null) {
@@ -724,26 +822,34 @@ export const store = reactive({
       product = { id: idOrProduct, ...(maybeFields || {}) }
     }
 
-    const qty = Number(product.quantity) || 0
-    const minStock = Number(product.min_stock) || 10
+    const rawQty = Number(product.quantity ?? 0)
+    if (isNaN(rawQty) || rawQty < 0 || !Number.isInteger(rawQty)) {
+      throw new Error('Stock quantity must be a whole number (0 or greater).')
+    }
+
+    const qty = rawQty
+    const minStock = Math.max(1, Math.trunc(Number(product.min_stock) || 10))
     const status = qty === 0 ? 'Out of Stock' : (qty <= minStock ? 'Low Stock' : 'In Stock')
 
     const updatedFields = {
-      name: product.name,
-      category: product.category,
+      name: String(product.name || '').trim(),
+      category: String(product.category || 'General').trim(),
       quantity: qty,
-      cost: Number(product.cost),
-      price: Number(product.price),
+      cost: Number(product.cost) || 0,
+      price: Number(product.price) || 0,
       min_stock: minStock,
       status: status
     }
-    if (product.sku) updatedFields.sku = product.sku
+    if (product.sku) updatedFields.sku = String(product.sku).trim()
 
     if (supabase && product.id) {
-      try {
-        await supabase.from('products').update(updatedFields).eq('id', product.id)
-      } catch (err) {
-        console.error('Supabase updateProduct error:', err)
+      const { error } = await supabase.from('products').update(updatedFields).eq('id', product.id)
+      if (error) {
+        console.error('Supabase updateProduct error:', error)
+        if (error.code === '23505') {
+          throw new Error(`SKU "${updatedFields.sku}" already exists in the database.`)
+        }
+        throw new Error(error.message || 'Database rejected the product update.')
       }
     }
 
@@ -756,10 +862,10 @@ export const store = reactive({
 
   async deleteProduct(id) {
     if (supabase) {
-      try {
-        await supabase.from('products').delete().eq('id', id)
-      } catch (err) {
-        console.error('Supabase deleteProduct error:', err)
+      const { error } = await supabase.from('products').delete().eq('id', id)
+      if (error) {
+        console.error('Supabase deleteProduct error:', error)
+        throw new Error(error.message || 'Failed to delete product from database.')
       }
     }
     this.products = this.products.filter(p => p.id !== id && p.sku !== id)
