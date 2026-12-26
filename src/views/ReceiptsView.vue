@@ -5,7 +5,6 @@
     <div class="og-page-header">
       <div class="og-page-title-box">
         <h1 class="og-page-title">Receipts</h1>
-        <p class="og-page-subtitle">Audit historical customer transactions, filter receipts by date, and reprint invoices.</p>
       </div>
       <div class="og-header-actions">
         <button class="btn-dark" @click="exportCSV">
@@ -41,7 +40,7 @@
           <span>Total expense</span>
         </div>
         <div class="og-stat-value" style="color: var(--kb-text-primary);">
-          ₱{{ Number(totalExpenseAmount).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
+          ₱{{ Number(totalExpenseAmount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
         </div>
         <div class="og-stat-trend" style="color: var(--kb-red-text);">
           <ArrowUpRight style="width: 14px; height: 14px;" />
@@ -56,7 +55,7 @@
           <span>Net Profit/Loss</span>
         </div>
         <div class="og-stat-value" style="color: var(--kb-green-text);">
-          +₱{{ Number(netProfitAmount).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
+          +₱{{ Number(netProfitAmount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
         </div>
         <div class="og-stat-trend positive">
           <ArrowUpRight style="width: 14px; height: 14px;" />
@@ -280,7 +279,7 @@ const totalIncomeAmount = computed(() => {
 })
 
 const totalExpenseAmount = computed(() => {
-  return store.totalCOGS || 1256.00
+  return store.totalCostOfSales
 })
 
 const netProfitAmount = computed(() => {

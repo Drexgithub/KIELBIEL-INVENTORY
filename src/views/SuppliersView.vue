@@ -4,7 +4,6 @@
     <div class="og-page-header">
       <div class="og-page-title-box">
         <h1 class="og-page-title">Suppliers</h1>
-        <p class="og-page-subtitle">Supplier accounts, vendor purchases, wholesale replenishments, and capital balances.</p>
       </div>
       <div class="og-header-actions">
         <button class="btn-dark" @click="exportSuppliersCSV">

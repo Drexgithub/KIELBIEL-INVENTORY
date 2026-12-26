@@ -5,7 +5,6 @@
     <div class="og-page-header">
       <div class="og-page-title-box">
         <h1 class="og-page-title">Clients management</h1>
-        <p class="og-page-subtitle">Manage customer accounts, buyer categories, contact details, and spending history.</p>
       </div>
       <div class="og-header-actions">
         <button class="btn btn-primary" @click="openAddModal">

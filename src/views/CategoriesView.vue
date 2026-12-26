@@ -3,7 +3,6 @@
     <div class="og-page-header">
       <div class="og-page-title-box">
         <h1 class="og-page-title">Categories</h1>
-        <p class="og-page-subtitle">Organize product catalog, category lines, brand classification, and item groupings.</p>
       </div>
       <div class="og-header-actions">
         <button v-if="store.isAdmin" class="btn btn-primary" @click="showAddModal = true">

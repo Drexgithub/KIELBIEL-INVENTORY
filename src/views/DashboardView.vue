@@ -5,7 +5,6 @@
     <div class="og-page-header">
       <div class="og-page-title-box">
         <h1 class="og-page-title">Dashboard</h1>
-        <p class="og-page-subtitle">Real-time revenue telemetry, inventory statistics, and financial overview in Philippine Peso (₱).</p>
       </div>
 
       <div class="og-header-actions">
@@ -84,9 +83,6 @@
           <div style="display: flex; align-items: center; gap: 8px;">
             <Calendar style="width: 20px; height: 20px; color: var(--kb-nav-active-text);" />
             <h2 class="og-card-title">Daily Financial Telemetry Calendar</h2>
-          </div>
-          <div class="og-card-sub">
-            Navigate calendar per day to audit daily revenue, expenses (COGS), net profit, and receipts issued.
           </div>
         </div>
 
@@ -482,20 +478,7 @@ const totalSalesAllTime = computed(() => {
   return store.receipts.reduce((sum, r) => sum + (Number(r.grand_total) || 0), 0)
 })
 
-const totalCogsAllTime = computed(() => {
-  // Map product unit costs
-  const costMap = new Map()
-  store.products.forEach(p => costMap.set(p.name.toLowerCase().trim(), Number(p.cost) || 0))
-
-  return store.receipts.reduce((acc, r) => {
-    if (!r.items || !r.items.length) return acc
-    const rCogs = r.items.reduce((iAcc, item) => {
-      const uCost = costMap.get((item.item_desc || '').toLowerCase().trim()) || (Number(item.unit_price) * 0.7)
-      return iAcc + (uCost * (Number(item.quantity) || 1))
-    }, 0)
-    return acc + rCogs
-  }, 0)
-})
+const totalCogsAllTime = computed(() => store.totalCostOfSales)
 
 const totalNetProfitAllTime = computed(() => {
   return Math.max(0, totalSalesAllTime.value - totalCogsAllTime.value)

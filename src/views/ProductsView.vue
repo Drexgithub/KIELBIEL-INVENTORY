@@ -5,7 +5,6 @@
     <div class="og-page-header">
       <div class="og-page-title-box">
         <h1 class="og-page-title">Products</h1>
-        <p class="og-page-subtitle">Product catalog management, inventory telemetry, stock replenishment, and unit costing.</p>
       </div>
       <div class="og-header-actions" style="display: flex; gap: 8px;">
         <button v-if="store.isAdmin" class="btn btn-secondary" @click="openGeneralRestockModal">

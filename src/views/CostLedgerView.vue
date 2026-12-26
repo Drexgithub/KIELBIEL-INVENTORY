@@ -3,7 +3,6 @@
     <div class="og-page-header">
       <div class="og-page-title-box">
         <h1 class="og-page-title">Cost Ledger & Margins</h1>
-        <p class="og-page-subtitle">Product purchase capital costs, profit margins per unit, and net revenue calculations.</p>
       </div>
       <div class="og-header-actions">
         <div class="og-badge active" style="padding: 6px 14px; font-size: 0.8rem;">

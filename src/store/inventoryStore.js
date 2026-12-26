@@ -177,6 +177,23 @@ export const store = reactive({
   get totalSales() {
     return this.receipts.reduce((acc, r) => acc + (r.status === 'Completed' || r.status === 'Paid' ? Number(r.grand_total) : 0), 0)
   },
+  // Cost of everything sold on all receipts, paid or not. Shown on both the
+  // Dashboard and Receipts, so the two always agree. Items no longer in the
+  // catalog are estimated at 70% of their selling price.
+  get totalCostOfSales() {
+    // Map product unit costs
+    const costMap = new Map()
+    this.products.forEach(p => costMap.set(p.name.toLowerCase().trim(), Number(p.cost) || 0))
+
+    return this.receipts.reduce((acc, r) => {
+      if (!r.items || !r.items.length) return acc
+      const rCogs = r.items.reduce((iAcc, item) => {
+        const uCost = costMap.get((item.item_desc || '').toLowerCase().trim()) || (Number(item.unit_price) * 0.7)
+        return iAcc + (uCost * (Number(item.quantity) || 1))
+      }, 0)
+      return acc + rCogs
+    }, 0)
+  },
   get totalCogs() {
     return this.receipts.reduce((acc, r) => {
       if ((r.status !== 'Completed' && r.status !== 'Paid') || !r.items) return acc
