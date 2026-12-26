@@ -12,7 +12,6 @@
           <span>Export CSV</span>
         </button>
         <button class="btn btn-primary" @click="openRegisterSupplierModal">
-          <Plus style="width: 14px; height: 14px;" />
           <span>Register Supplier</span>
         </button>
       </div>
@@ -20,64 +19,52 @@
 
     <!-- Top Summary Financial KPI Cards -->
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1.25rem; margin-bottom: 1.5rem;">
-      <div class="card p-4" style="background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem;">
+      <div class="card p-4">
         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
           <div>
-            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Suppliers & Categories</div>
-            <div style="font-size: 1.6rem; font-weight: 800; color: var(--text-main); margin-top: 0.25rem;">{{ displayedSuppliers.length }}</div>
+            <div style="font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 12px;">Suppliers & Categories</div>
+            <div style="font-size: 26px; font-weight: 700; white-space: nowrap; color: var(--text-main); margin-top: 0.25rem;">{{ displayedSuppliers.length }}</div>
             <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">Active supplier lines</div>
-          </div>
-          <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(37, 99, 235, 0.1); color: var(--primary); display: flex; align-items: center; justify-content: center;">
-            <Layers style="width: 22px; height: 22px;" />
           </div>
         </div>
       </div>
 
-      <div class="card p-4" style="background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem;">
+      <div class="card p-4">
         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
           <div>
-            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Total Purchase</div>
-            <div style="font-size: 1.6rem; font-weight: 800; color: #2563EB; margin-top: 0.25rem;">
+            <div style="font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 12px;">Total Purchase</div>
+            <div style="font-size: 26px; font-weight: 700; white-space: nowrap; color: var(--kb-nav-active-text); margin-top: 0.25rem;">
               ₱{{ totalFilteredPurchases.toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
             </div>
             <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
               {{ (startDate || endDate) ? 'Purchases in date range' : 'Cumulative stock capital' }}
             </div>
           </div>
-          <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(37, 99, 235, 0.1); color: #2563EB; display: flex; align-items: center; justify-content: center;">
-            <DollarSign style="width: 22px; height: 22px;" />
-          </div>
         </div>
       </div>
 
-      <div class="card p-4" style="background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.1);">
+      <div class="card p-4">
         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
           <div>
-            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Remaining Purchase</div>
-            <div style="font-size: 1.6rem; font-weight: 800; color: #059669; margin-top: 0.25rem;">
+            <div style="font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 12px;">Remaining Purchase</div>
+            <div style="font-size: 26px; font-weight: 700; white-space: nowrap; color: var(--kb-green-text); margin-top: 0.25rem;">
               ₱{{ totalFilteredRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
             </div>
-            <div style="font-size: 0.75rem; color: #059669; font-weight: 600; margin-top: 0.2rem;">Current in-stock valuation</div>
-          </div>
-          <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(16, 185, 129, 0.15); color: #059669; display: flex; align-items: center; justify-content: center;">
-            <CheckCircle2 style="width: 22px; height: 22px;" />
+            <div style="font-size: 0.75rem; color: var(--kb-green-text); font-weight: 600; margin-top: 0.2rem;">Current in-stock valuation</div>
           </div>
         </div>
       </div>
 
-      <div class="card p-4" style="background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem;">
+      <div class="card p-4">
         <div style="display: flex; justify-content: space-between; align-items: flex-start;">
           <div>
-            <div style="font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;">Total Units Sold</div>
-            <div style="font-size: 1.6rem; font-weight: 800; color: #D97706; margin-top: 0.25rem;">
+            <div style="font-size: 13px; font-weight: 500; color: var(--text-muted); margin-bottom: 12px;">Total Units Sold</div>
+            <div style="font-size: 26px; font-weight: 700; white-space: nowrap; color: var(--kb-amber-text); margin-top: 0.25rem;">
               {{ totalFilteredSoldUnits.toLocaleString('en-US') }}
             </div>
             <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem;">
               {{ (startDate || endDate) ? 'Sold units in date range' : 'Sold across all receipts' }}
             </div>
-          </div>
-          <div style="width: 42px; height: 42px; border-radius: 10px; background: rgba(217, 119, 6, 0.1); color: #D97706; display: flex; align-items: center; justify-content: center;">
-            <ShoppingCart style="width: 22px; height: 22px;" />
           </div>
         </div>
       </div>
@@ -175,7 +162,7 @@
     </div>
 
     <!-- Main Supplier Table -->
-    <div class="card">
+    <div class="card kb-scroll-anchor">
       <div class="table-responsive">
         <table class="table">
           <thead>
@@ -183,18 +170,18 @@
               <th>Supplier Name</th>
               <th style="text-align: center;">In Stock</th>
               <th style="text-align: center;">Units Sold</th>
-              <th style="color: #2563EB;">Total Purchase (₱)</th>
-              <th style="color: #059669; font-weight: 800;">Remaining Purchase (₱)</th>
+              <th style="color: var(--kb-nav-active-text);">Total Purchase (₱)</th>
+              <th style="color: var(--kb-green-text); font-weight: 800;">Remaining Purchase (₱)</th>
               <th style="text-align: right;">Actions</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="s in displayedSuppliers" :key="s.code + s.category">
+            <tr v-for="s in pagedSuppliers" :key="s.code + s.category">
               <!-- Single Supplier Name -->
               <td>
                 <div style="display: flex; align-items: center; gap: 8px;">
                   <strong style="color: var(--text-main); font-size: 0.95rem;">{{ s.category }}</strong>
-                  <span style="font-family: monospace; font-size: 0.72rem; color: var(--text-muted); background: var(--input-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border);">
+                  <span style="font-size: 0.72rem; color: var(--text-muted); background: var(--input-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border);">
                     {{ s.code }}
                   </span>
                 </div>
@@ -213,7 +200,7 @@
 
               <!-- Units Sold (date-range sensitive) -->
               <td style="text-align: center;">
-                <span style="font-weight: 700; font-size: 0.95rem;" :style="{ color: s.filteredSoldUnits > 0 ? '#D97706' : 'var(--text-muted)' }">
+                <span style="font-weight: 700; font-size: 0.95rem;" :style="{ color: s.filteredSoldUnits > 0 ? 'var(--kb-amber-text)' : 'var(--text-muted)' }">
                   {{ s.filteredSoldUnits }}
                 </span>
                 <div style="font-size: 0.7rem; color: var(--text-muted);">sold</div>
@@ -221,7 +208,7 @@
 
               <!-- Total Purchase Column (date-range sensitive) -->
               <td>
-                <div class="font-bold" style="color: #2563EB; font-size: 0.95rem;">
+                <div class="font-bold" style="color: var(--kb-nav-active-text); font-size: 0.95rem;">
                   ₱{{ Number(s.filteredTotalPurchase).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
                 </div>
                 <div v-if="s.lastPurchaseDate" style="font-size: 0.7rem; color: var(--text-muted);">
@@ -231,7 +218,7 @@
 
               <!-- Remaining Purchase Column -->
               <td>
-                <div class="font-bold" style="color: #059669; font-size: 1.05rem; background: rgba(16, 185, 129, 0.1); padding: 4px 8px; border-radius: 6px; display: inline-block;">
+                <div class="font-bold" style="color: var(--kb-green-text); font-size: 1.05rem; background: var(--kb-green-bg); padding: 4px 8px; border-radius: 6px; display: inline-block;">
                   ₱{{ Number(s.filteredRemainingPurchase).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
                 </div>
               </td>
@@ -254,7 +241,7 @@
                     title="Log Dated Purchase Order" 
                     @click="openLogPurchaseModal(s)"
                   >
-                    <FileText style="width: 15px; height: 15px; color: #64748B;" />
+                    <FileText style="width: 15px; height: 15px; color: var(--kb-text-secondary);" />
                   </button>
                   <button 
                     class="icon-btn" 
@@ -262,7 +249,7 @@
                     title="View Purchase Order Ledger History" 
                     @click="openHistoryModal(s)"
                   >
-                    <History style="width: 15px; height: 15px; color: #64748B;" />
+                    <History style="width: 15px; height: 15px; color: var(--kb-text-secondary);" />
                   </button>
                 </div>
               </td>
@@ -277,17 +264,18 @@
           </tbody>
         </table>
       </div>
+
+      <PaginationBar v-model:page="page" :total="displayedSuppliers.length" label="Supplier pages" />
     </div>
 
     <!-- ==================================================================== -->
     <!-- MODAL: ADD STOCK TO CATEGORY / PRODUCT                               -->
     <!-- ==================================================================== -->
-    <div v-if="showRestockModal" class="modal-overlay" @click.self="showRestockModal = false">
+    <div v-if="showRestockModal" class="modal-overlay" style="z-index: 1010;" @click.self="showRestockModal = false">
       <div class="modal-card" style="max-width: 580px;">
         <div class="modal-header">
           <div>
             <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
-              <PlusCircle style="width: 22px; height: 22px; color: var(--primary);" />
               <span>Add Stock to {{ restockForm.category }}</span>
             </h3>
             <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
@@ -314,7 +302,7 @@
                 style="font-size: 0.78rem; font-weight: 700;"
                 @click="restockForm.isNewProduct = !restockForm.isNewProduct"
               >
-                {{ restockForm.isNewProduct ? '← Select Existing Product' : '+ Add New Product Under ' + restockForm.category }}
+                {{ restockForm.isNewProduct ? '← Select Existing Product' : 'Add New Product Under ' + restockForm.category }}
               </button>
             </div>
 
@@ -385,7 +373,7 @@
             </div>
             <div style="text-align: right;">
               <div style="font-size: 0.75rem; color: var(--text-muted);">New In-Stock Units:</div>
-              <div style="font-size: 1.15rem; font-weight: 800; color: #059669;">
+              <div style="font-size: 1.15rem; font-weight: 800; color: var(--kb-green-text);">
                 {{ (selectedProductCurrentStock + Number(restockForm.quantityToAdd || 0)) }} units
               </div>
             </div>
@@ -411,7 +399,7 @@
             <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--text-main); display: flex; align-items: center; gap: 8px;">
               <Package style="width: 22px; height: 22px; color: var(--primary);" />
               <span>{{ activeCategorySupplier.category }} Products</span>
-              <span style="font-family: monospace; font-size: 0.75rem; background: var(--input-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border);">{{ activeCategorySupplier.code }}</span>
+              <span style="font-size: 0.75rem; background: var(--input-bg); padding: 2px 6px; border-radius: 4px; border: 1px solid var(--border);">{{ activeCategorySupplier.code }}</span>
             </h3>
             <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
               <template v-if="startDate || endDate">
@@ -429,11 +417,11 @@
           <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; background: var(--input-bg); padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border);">
             <div>
               <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">Total Purchase</span>
-              <strong style="font-size: 0.95rem; color: #2563EB;">₱{{ Number(activeCategorySupplier.filteredTotalPurchase || activeCategorySupplier.totalPurchase).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong>
+              <strong style="font-size: 0.95rem; color: var(--kb-nav-active-text);">₱{{ Number(activeCategorySupplier.filteredTotalPurchase || activeCategorySupplier.totalPurchase).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong>
             </div>
             <div>
               <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">Remaining Purchase</span>
-              <strong style="font-size: 0.95rem; color: #059669;">₱{{ Number(activeCategorySupplier.filteredRemainingPurchase || activeCategorySupplier.remainingPurchase).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong>
+              <strong style="font-size: 0.95rem; color: var(--kb-green-text);">₱{{ Number(activeCategorySupplier.filteredRemainingPurchase || activeCategorySupplier.remainingPurchase).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong>
             </div>
             <div>
               <span style="font-size: 0.72rem; color: var(--text-muted); display: block;">In-Stock Units</span>
@@ -447,7 +435,7 @@
               <input type="text" v-model="categoryProductSearch" placeholder="Search SKU or product name..." />
             </div>
             <button class="btn btn-mint btn-sm" @click="openQuickRestockModal(activeCategorySupplier)">
-              <PlusCircle style="width: 14px; height: 14px;" /> Add Stock to {{ activeCategorySupplier.category }}
+              Add Stock to {{ activeCategorySupplier.category }}
             </button>
           </div>
 
@@ -461,20 +449,20 @@
                   <th>Unit Cost (₱)</th>
                   <th>Selling Price (₱)</th>
                   <th style="text-align: center;">Sold (Units)</th>
-                  <th style="color: #059669;">Remaining Cost (₱)</th>
+                  <th style="color: var(--kb-green-text);">Remaining Cost (₱)</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="p in filteredActiveCategoryProducts" :key="p.sku || p.id">
-                  <td><span style="font-family: monospace; font-weight: 700; color: var(--primary);">{{ p.sku }}</span></td>
+                <tr v-for="p in pagedCategoryProducts" :key="p.sku || p.id">
+                  <td><span style="font-weight: 700; color: var(--primary);">{{ p.sku }}</span></td>
                   <td><strong style="color: var(--text-main);">{{ p.name }}</strong></td>
                   <td style="text-align: center; font-weight: 700;">{{ p.calculatedStock !== undefined ? p.calculatedStock : p.quantity }}</td>
                   <td>₱{{ Number(p.cost).toFixed(2) }}</td>
                   <td>₱{{ Number(p.price).toFixed(2) }}</td>
-                  <td style="text-align: center; font-weight: 700;" :style="{ color: (p.calculatedSold || 0) > 0 ? '#D97706' : 'var(--text-muted)' }">
+                  <td style="text-align: center; font-weight: 700;" :style="{ color: (p.calculatedSold || 0) > 0 ? 'var(--kb-amber-text)' : 'var(--text-muted)' }">
                     {{ p.calculatedSold !== undefined ? p.calculatedSold : getProductUnitsSold(p.name) }}
                   </td>
-                  <td class="font-bold" style="color: #059669;">
+                  <td class="font-bold" style="color: var(--kb-green-text);">
                     ₱{{ Number(p.calculatedRemaining !== undefined ? p.calculatedRemaining : (p.quantity * p.cost)).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
                   </td>
                 </tr>
@@ -486,6 +474,8 @@
               </tbody>
             </table>
           </div>
+
+          <PaginationBar v-model:page="categoryProductPage" :total="filteredActiveCategoryProducts.length" label="Supplier product pages" />
         </div>
 
         <div class="modal-footer">
@@ -636,9 +626,9 @@
               <tbody>
                 <tr v-for="p in activeSupplierPurchases" :key="p.id">
                   <td><strong style="color: var(--text-main);"><Calendar style="width: 14px; height: 14px; display: inline-block; vertical-align: middle; margin-right: 4px;" /> {{ p.date }}</strong></td>
-                  <td><span style="font-family: monospace; font-weight: 700; color: var(--primary);">#{{ p.poNumber }}</span></td>
+                  <td><span style="font-weight: 700; color: var(--primary);">#{{ p.poNumber }}</span></td>
                   <td>{{ p.items }}</td>
-                  <td class="font-bold" style="color: #2563EB;">₱{{ Number(p.amount).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</td>
+                  <td class="font-bold" style="color: var(--kb-nav-active-text);">₱{{ Number(p.amount).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</td>
                   <td><span class="user-pill" style="display: inline-block; font-size: 0.75rem; padding: 2px 10px;">{{ p.method }}</span></td>
                   <td><span class="status-badge status-completed">{{ p.status }}</span></td>
                   <td style="text-align: right;">
@@ -668,22 +658,19 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { store } from '../store/inventoryStore.js'
-import { 
-  Download, 
-  Plus, 
-  PlusCircle, 
-  Search, 
-  Calendar, 
-  History, 
-  Trash2, 
-  Users, 
-  X, 
-  Layers, 
-  DollarSign, 
-  ShoppingCart, 
-  CheckCircle2, 
-  Package, 
-  FileText 
+import { usePagination } from '../composables/usePagination.js'
+import PaginationBar from '../components/PaginationBar.vue'
+import {
+  Download,
+  Search,
+  Calendar,
+  History,
+  Trash2,
+  Users,
+  X,
+  CheckCircle2,
+  Package,
+  FileText
 } from 'lucide-vue-next'
 
 const search = ref('')
@@ -939,6 +926,8 @@ const displayedSuppliers = computed(() => {
   })
 })
 
+const { page, pagedItems: pagedSuppliers } = usePagination(displayedSuppliers, [search, startDate, endDate])
+
 const totalFilteredPurchases = computed(() => {
   return displayedSuppliers.value.reduce((sum, s) => sum + Number(s.filteredTotalPurchase || 0), 0)
 })
@@ -984,6 +973,11 @@ const filteredActiveCategoryProducts = computed(() => {
   if (!q) return prods
   return prods.filter(p => p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q))
 })
+
+const { page: categoryProductPage, pagedItems: pagedCategoryProducts } = usePagination(
+  filteredActiveCategoryProducts,
+  [categoryProductSearch, showCategoryProductsModal]
+)
 
 // Calculate units sold for a specific product in the selected date range
 function getProductUnitsSold(productName) {
@@ -1121,14 +1115,19 @@ function openRegisterSupplierModal() {
   showRegisterModal.value = true
 }
 
-function saveSupplier() {
+async function saveSupplier() {
   if (!supForm.value.category) return
-  store.addSupplier({
-    ...supForm.value,
-    name: supForm.value.category,
-    totalPurchase: 0,
-    totalOrders: 0
-  })
+  try {
+    await store.addSupplier({
+      ...supForm.value,
+      name: supForm.value.category,
+      totalPurchase: 0,
+      totalOrders: 0
+    })
+  } catch (err) {
+    alert(`❌ ${err.message || err}`)
+    return
+  }
   showRegisterModal.value = false
   alert(`Supplier "${supForm.value.category}" registered!`)
 }
@@ -1146,12 +1145,17 @@ function openLogPurchaseModal(s) {
   showLogPurchaseModal.value = true
 }
 
-function savePurchaseOrder() {
+async function savePurchaseOrder() {
   if (!purForm.value.amount || !purForm.value.items) return
-  store.addSupplierPurchase({
-    id: 'PUR-' + Math.floor(1000 + Math.random() * 9000),
-    ...purForm.value
-  })
+  try {
+    await store.addSupplierPurchase({
+      id: 'PUR-' + Math.floor(1000 + Math.random() * 9000),
+      ...purForm.value
+    })
+  } catch (err) {
+    alert(`❌ ${err.message || err}`)
+    return
+  }
   showLogPurchaseModal.value = false
   alert(`Recorded Purchase Order #${purForm.value.poNumber} for ₱${Number(purForm.value.amount).toFixed(2)}!`)
 }
@@ -1161,15 +1165,23 @@ function openHistoryModal(s) {
   showHistoryModal.value = true
 }
 
-function delPurchase(purId) {
+async function delPurchase(purId) {
   if (confirm('Delete this purchase transaction entry?')) {
-    store.deletePurchase(purId)
+    try {
+      await store.deletePurchase(purId)
+    } catch (err) {
+      alert(`❌ ${err.message || err}`)
+    }
   }
 }
 
-function deleteSup(code) {
+async function deleteSup(code) {
   if (confirm(`Delete supplier entry ${code}?`)) {
-    store.deleteSupplier(code)
+    try {
+      await store.deleteSupplier(code)
+    } catch (err) {
+      alert(`❌ ${err.message || err}`)
+    }
   }
 }
 
@@ -1191,24 +1203,10 @@ function exportSuppliersCSV() {
 .btn-date-pill {
   padding: 0.35rem 0.75rem;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--input-bg);
-  color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-.btn-date-pill:hover {
-  background: var(--surface);
-  color: var(--text-main);
-  border-color: var(--primary);
-}
-
-.btn-date-pill.active {
-  background: var(--primary);
-  color: #ffffff;
-  border-color: var(--primary);
-}
 </style>

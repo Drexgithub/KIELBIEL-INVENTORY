@@ -1,108 +1,70 @@
 <template>
   <div v-if="store.activeReceiptModal" id="receiptModal" class="modal-overlay" @click.self="store.closeReceipt">
     <div class="receipt-card printable-a4-document">
-      
-      <!-- Single continuous receipt layout — browser handles page breaks naturally -->
-      <div class="print-page">
-        <!-- Page Content Wrapper -->
-        <div class="page-content-wrapper">
-
-          <!-- Company Official Header -->
-          <div class="receipt-header">
-            <h1 class="company-title">KIEL BIEL CONSUMER GOODS TRADING</h1>
-            <p class="company-subtitle">Brgy.42 Rawis, Legazpi City</p>
-            <p class="company-subtitle">Cp# 09985317204</p>
-            <div class="official-invoice-tag">OFFICIAL RECEIPT / INVOICE</div>
+      <!-- The A4 sheet: the same layout on screen and on paper -->
+      <div class="rc-sheet" ref="sheet">
+        <header class="rc-head">
+          <div>
+            <h1 class="rc-company">KIEL BIEL CONSUMER GOODS TRADING</h1>
+            <p class="rc-contact">Brgy.42 Rawis, Legazpi City</p>
+            <p class="rc-contact">Cp# 09985317204</p>
           </div>
-
-          <!-- Receipt Metadata Grid (Customer, Date, Receipt No) -->
-          <div class="receipt-meta-grid">
-            <div class="meta-column">
-              <div><span class="meta-label">Customer Name:</span> <strong class="meta-val">{{ receipt.customer_name || 'Walk-in Customer' }}</strong></div>
-              <div><span class="meta-label">Customer Address:</span> <span class="meta-val">{{ customerAddress }}</span></div>
-              <div><span class="meta-label">Cashier:</span> <span class="meta-val">{{ receipt.cashier_name }}</span></div>
-              <div><span class="meta-label">Payment Method:</span> <span class="meta-val">{{ receipt.payment_method }}</span></div>
-            </div>
-            <div class="meta-column text-right">
-              <div><span class="meta-label">Receipt No:</span> <strong class="meta-val text-primary">{{ receipt.receipt_no }}</strong></div>
-              <div><span class="meta-label">Invoice Ref:</span> <span class="meta-val">{{ receipt.invoice_no }}</span></div>
-              <div><span class="meta-label">Date & Time:</span> <span class="meta-val">{{ receipt.created_at }}</span></div>
-            </div>
+          <div class="rc-doc">
+            <div class="rc-label">OFFICIAL RECEIPT / INVOICE</div>
+            <div class="rc-number">{{ receipt.receipt_no }}</div>
           </div>
+        </header>
 
-          <!-- Itemized Table (Frameless / No Lines between items) -->
-          <table class="receipt-items-table">
-            <thead>
-              <tr>
-                <th style="width: 46%; text-align: left;">ITEM DESCRIPTION</th>
-                <th style="width: 14%; text-align: center;">QTY</th>
-                <th style="width: 20%; text-align: right;">UNIT PRICE</th>
-                <th style="width: 20%; text-align: right;">LINE TOTAL</th>
-              </tr>
-            </thead>
-            <tbody v-if="receiptItems.length">
-              <tr v-for="(item, idx) in receiptItems" :key="idx" class="receipt-item-row">
-                <td style="width: 46%; text-align: left;" class="col-desc">
-                  <strong class="item-name">{{ item.item_desc }}</strong>
-                </td>
-                <td style="width: 14%; text-align: center;" class="col-qty item-qty">{{ item.quantity }}</td>
-                <td style="width: 20%; text-align: right;" class="col-price item-price">₱{{ Number(item.unit_price).toFixed(2) }}</td>
-                <td style="width: 20%; text-align: right;" class="col-total item-total">₱{{ Number(item.line_total).toFixed(2) }}</td>
-              </tr>
-            </tbody>
+        <dl class="rc-meta">
+          <div><dt class="rc-label">Customer Name</dt><dd>{{ receipt.customer_name || 'Walk-in Customer' }}</dd></div>
+          <div><dt class="rc-label">Customer Address</dt><dd>{{ customerAddress }}</dd></div>
+          <div><dt class="rc-label">Date &amp; Time</dt><dd>{{ receipt.created_at }}</dd></div>
+          <div><dt class="rc-label">Cashier</dt><dd>{{ receipt.cashier_name }}</dd></div>
+          <div><dt class="rc-label">Payment Method</dt><dd>{{ receipt.payment_method }}</dd></div>
+          <div><dt class="rc-label">Invoice Ref</dt><dd>{{ receipt.invoice_no }}</dd></div>
+        </dl>
 
+        <table class="rc-items">
+          <colgroup>
+            <col style="width: 50%;" /><col style="width: 10%;" /><col style="width: 20%;" /><col style="width: 20%;" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th class="rc-label">Item Description</th>
+              <th class="rc-label rc-num">Qty</th>
+              <th class="rc-label rc-num">Unit Price</th>
+              <th class="rc-label rc-num">Line Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="(item, idx) in receiptItems" :key="idx">
+              <td>{{ item.item_desc }}</td>
+              <td class="rc-num">{{ item.quantity }}</td>
+              <td class="rc-num">{{ peso(item.unit_price) }}</td>
+              <td class="rc-num">{{ peso(item.line_total) }}</td>
+            </tr>
             <!-- Fallback if receipt has zero items recorded -->
-            <tbody v-else>
-              <tr>
-                <td colspan="4" style="text-align: center; padding: 1.5rem; color: var(--text-muted);">No items recorded for this receipt.</td>
-              </tr>
-            </tbody>
-          </table>
+            <tr v-if="!receiptItems.length">
+              <td colspan="4" class="rc-empty">No items recorded for this receipt.</td>
+            </tr>
+          </tbody>
+        </table>
 
-        </div>
+        <!-- Sized just before printing so the totals sit at the bottom of the last page -->
+        <div class="rc-spacer"></div>
 
-        <!-- Spacer: pushes footer to bottom of the last printed page -->
-        <div class="print-spacer"></div>
-
-        <!-- Totals and Signatures — anchored to bottom of last page -->
-        <div class="page-bottom-anchor">
-          <!-- Totals Breakdown -->
-          <div class="receipt-totals-container">
-            <div class="receipt-totals-box">
-              <div class="total-row">
-                <span>Subtotal:</span>
-                <span class="total-val">₱{{ Number(computedSubtotal).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</span>
-              </div>
-              <div class="total-row" v-if="receipt.discount > 0">
-                <span>Discount:</span>
-                <span class="total-val text-discount">-₱{{ Number(receipt.discount).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</span>
-              </div>
-              <div class="total-row" v-if="receipt.tax > 0">
-                <span>VAT / Tax:</span>
-                <span class="total-val">₱{{ Number(receipt.tax).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</span>
-              </div>
-              <div class="total-row grand-total">
-                <span>GRAND TOTAL:</span>
-                <span class="grand-total-val">₱{{ Number(computedGrandTotal).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</span>
-              </div>
-            </div>
+        <div class="rc-foot">
+          <div class="rc-totals">
+            <div><span>Subtotal</span><span>{{ peso(computedSubtotal) }}</span></div>
+            <div v-if="receipt.discount > 0"><span>Discount</span><span>-{{ peso(receipt.discount) }}</span></div>
+            <div v-if="receipt.tax > 0"><span>VAT / Tax</span><span>{{ peso(receipt.tax) }}</span></div>
+            <div class="rc-grand"><span>Grand Total</span><span>{{ peso(computedGrandTotal) }}</span></div>
           </div>
-
-          <!-- Official Footer Signatures -->
-          <div class="receipt-footer">
-            <div class="signature-section">
-              <div class="sig-box">
-                <div class="sig-line"></div>
-                <span>Authorized Signature</span>
-              </div>
-              <div class="sig-box">
-                <div class="sig-line"></div>
-                <span>Received By (Customer Signature)</span>
-              </div>
-            </div>
+          <div class="rc-signatures">
+            <div>Authorized Signature</div>
+            <div>Received By (Customer Signature)</div>
           </div>
         </div>
-
       </div>
 
       <!-- Action Buttons (Hidden on Print) -->
@@ -129,7 +91,7 @@
 </template>
 
 <script setup>
-import { ref, computed, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router'
 import { store } from '../store/inventoryStore.js'
 import { Printer, X, ArrowRight, Trash2, Edit3 } from 'lucide-vue-next'
@@ -191,637 +153,331 @@ const customerAddress = computed(() => {
 
 const receiptItems = computed(() => receipt.value.items || [])
 
-function printReceipt() {
-  const card = document.querySelector('.receipt-card')
-  if (card) card.scrollTop = 0
-  window.scrollTo(0, 0)
-
-  // Reset spacer before measuring
-  const spacerEl = document.querySelector('.print-spacer')
-  if (spacerEl) spacerEl.style.minHeight = '0px'
-
-  nextTick(() => {
-    calculatePrintSpacer()
-    setTimeout(() => {
-      window.print()
-      // Clean up spacer after print dialog closes
-      const sp = document.querySelector('.print-spacer')
-      if (sp) sp.style.minHeight = '0px'
-    }, 200)
-  })
+function peso(value) {
+  return '₱' + Number(value || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 }
+
+function printReceipt() {
+  window.print()
+}
+
+const sheet = ref(null)
+
+const PAGE_HEIGHT_MM = 297 - 14 - 14 // A4 minus the top and bottom white space set in the print styles
+const ROWS_KEPT_WITH_TOTALS = 3
 
 /**
- * Calculates the spacer height needed to push the footer (totals + signatures)
- * to the bottom of the last printed A4 page.
- *
- * For single-page receipts: CSS flex: 1 on the spacer handles it automatically.
- * For multi-page receipts: we estimate print-mode content height in mm,
- * compute how much empty space remains on the last page, and set the spacer.
+ * Runs before every print, whichever button (or Ctrl+P) started it.
+ * Measures the real sheet at paper width, works out where the pages break, and
+ * sizes the spacer so totals and signatures land at the bottom of the last page.
  */
-function calculatePrintSpacer() {
-  const spacerEl = document.querySelector('.print-spacer')
-  if (!spacerEl) return
+function preparePrint() {
+  const el = sheet.value
+  if (!el) return
+  resetPrint()
+  el.classList.add('rc-measuring')
 
-  const items = receiptItems.value
+  const height = node => node.getBoundingClientRect().height
+  const mm = height(el.querySelector('.rc-ruler') || el.appendChild(makeRuler())) / 100
+  const page = PAGE_HEIGHT_MM * mm - 2 // 2px of slack for rounding
+  const headRow = height(el.querySelector('.rc-items thead'))
+  const foot = height(el.querySelector('.rc-foot'))
+  const rows = [...el.querySelectorAll('.rc-items tbody tr')]
+  const rowHeights = rows.map(height)
 
-  // A4 printable height with @page margins 12mm top + 12mm bottom
-  // A4 = 297mm total, printable = 297 - 24 = 273mm
-  const PAGE_H_MM = 273
-
-  // Estimated print-mode section heights (mm) at 9pt font
-  const HEADER_H_MM = 28    // Company name, subtitles, invoice tag
-  const META_GRID_H_MM = 28 // Customer info grid
-  const TABLE_HEAD_H_MM = 8 // Table column headers
-  const FOOTER_H_MM = 50    // Totals box + signature lines + margins
-
-  // Each item row: 12px font, line-height 1.3 → ~15.6px text height,
-  // plus ~8px vertical padding = ~7mm per single-line row
-  const BASE_ROW_MM = 7
-  const EXTRA_LINE_MM = 5 // each additional wrapped line
-
-  let totalItemsMM = 0
-  for (const item of items) {
-    const desc = (item.item_desc || '').trim()
-    // At 12px in a ~83mm wide column, roughly 34 chars per line
-    const lines = Math.max(1, Math.ceil(desc.length / 34))
-    totalItemsMM += BASE_ROW_MM + (lines - 1) * EXTRA_LINE_MM
+  // Height already used on the page once the rows are laid out (headings repeat on each page)
+  let used = el.querySelector('.rc-items').getBoundingClientRect().top - el.getBoundingClientRect().top + headRow
+  for (const h of rowHeights) {
+    if (used + h > page) used = headRow
+    used += h
   }
 
-  const contentMM = HEADER_H_MM + META_GRID_H_MM + TABLE_HEAD_H_MM + totalItemsMM
-  const totalMM = contentMM + FOOTER_H_MM
-
-  if (totalMM > PAGE_H_MM) {
-    // Multi-page: calculate remaining space on the last page
-    const totalPages = Math.ceil(totalMM / PAGE_H_MM)
-    const totalAvailMM = totalPages * PAGE_H_MM
-    // Subtract a small safety buffer so footer doesn't accidentally spill to an extra page
-    const spacerMM = Math.max(0, totalAvailMM - totalMM - 5)
-    // Convert mm to CSS px (1mm = 96/25.4 ≈ 3.7795px)
-    spacerEl.style.minHeight = (spacerMM * 3.7795) + 'px'
-  } else {
-    // Single page: CSS flex: 1 on spacer handles pushing footer to bottom
-    spacerEl.style.minHeight = '0px'
+  // No room left for the totals: move the last rows over too, so they never sit alone on a page
+  if (used + foot > page && rows.length > ROWS_KEPT_WITH_TOTALS) {
+    rows[rows.length - ROWS_KEPT_WITH_TOTALS].classList.add('rc-new-page')
+    used = headRow + rowHeights.slice(-ROWS_KEPT_WITH_TOTALS).reduce((sum, h) => sum + h, 0)
   }
+
+  el.querySelector('.rc-spacer').style.height = Math.max(0, page - used - foot) + 'px'
+  el.querySelector('.rc-ruler').remove()
+  el.classList.remove('rc-measuring')
 }
+
+function makeRuler() {
+  const ruler = document.createElement('div')
+  ruler.className = 'rc-ruler'
+  ruler.style.cssText = 'position:absolute;visibility:hidden;height:100mm;width:0'
+  return ruler
+}
+
+function resetPrint() {
+  const el = sheet.value
+  if (!el) return
+  el.querySelector('.rc-spacer').style.height = ''
+  el.querySelectorAll('.rc-new-page').forEach(row => row.classList.remove('rc-new-page'))
+}
+
+onMounted(() => {
+  window.addEventListener('beforeprint', preparePrint)
+  window.addEventListener('afterprint', resetPrint)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('beforeprint', preparePrint)
+  window.removeEventListener('afterprint', resetPrint)
+})
 </script>
 
 <style scoped>
-/* ==================================================================== */
-/* SCREEN MODAL STYLING                                                 */
-/* ==================================================================== */
+/* The receipt is a sheet of white paper in both themes. Sizes are in mm/pt so
+   the preview and the printed page match. */
 .receipt-card {
-  background: #FFFFFF !important;
-  color: #111827 !important;
-  --text-main: #111827 !important;
-  --text-muted: #4B5563 !important;
-  --border: #E5E7EB !important;
-  --bg-main: #F3F4F6 !important;
-  --input-bg: #F9FAFB !important;
-  border-radius: var(--radius-lg);
-  padding: 1.5rem 2rem;
-  max-width: 760px;
   width: 95%;
+  max-width: 210mm;
   max-height: 90vh;
-  overflow-y: auto;
   margin: auto;
-  border: 1px solid #E5E7EB;
+  padding: 14mm 15mm 0;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: var(--radius-lg);
   box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.7);
 }
 
-.print-page {
+.rc-sheet {
+  position: relative;
+  color: #111;
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  font-size: 9pt;
+  font-weight: 500;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+
+.rc-measuring {
+  width: 180mm;
+}
+
+.rc-label {
+  color: #666;
+  font-size: 7.5pt;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+/* Header */
+.rc-head {
   display: flex;
-  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10mm;
+  padding-bottom: 5mm;
+  border-bottom: 0.3mm solid #111;
 }
 
-.page-content-wrapper {
-  flex: 1 0 auto;
-  display: flex;
-  flex-direction: column;
+.rc-company {
+  margin: 0 0 1.5mm;
+  color: #111;
+  font-size: 13pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
 }
 
-.page-screen-divider {
-  border-top: 2px dashed #94A3B8;
-  margin: 2rem 0 1.5rem;
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: #475569;
-  letter-spacing: 0.06em;
-}
-
-.receipt-header {
-  text-align: center;
-  border-bottom: 2px solid #111827;
-  padding-bottom: 0.75rem;
-  margin-bottom: 0.85rem;
-}
-
-.company-title {
-  font-size: 1.35rem;
-  font-weight: 800;
-  letter-spacing: -0.3px;
-  color: var(--text-main);
+.rc-contact {
   margin: 0;
-  line-height: 1.2;
+  color: #555;
+  font-size: 8.5pt;
 }
 
-.company-subtitle {
-  font-size: 0.82rem;
-  color: var(--text-muted);
-  margin-top: 2px;
-  line-height: 1.3;
+.rc-doc {
+  flex-shrink: 0;
+  text-align: right;
 }
 
-.official-invoice-tag {
-  display: inline-block;
-  margin-top: 0.45rem;
-  padding: 0.25rem 0.9rem;
-  background: var(--primary-light);
-  color: var(--primary);
-  font-weight: 800;
-  font-size: 0.8rem;
-  border-radius: 999px;
-  letter-spacing: 0.05em;
-  border: 1px solid rgba(37, 99, 235, 0.3);
+.rc-number {
+  margin-top: 1mm;
+  font-size: 11pt;
+  font-weight: 700;
 }
 
-.receipt-meta-grid {
+/* Customer and receipt details */
+.rc-meta {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem 1.25rem;
-  font-size: 0.82rem;
-  padding: 0.75rem 1rem;
-  background: var(--input-bg);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border);
-  margin-bottom: 0.85rem;
-  line-height: 1.5;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  gap: 3mm 8mm;
+  margin: 0;
+  padding: 5mm 0 7mm;
 }
 
-.meta-label { color: var(--text-muted); font-size: 0.8rem; font-weight: 600; }
-.meta-val { color: var(--text-main); font-size: 0.84rem; font-weight: 700; }
+.rc-meta dd {
+  margin: 0.5mm 0 0;
+  overflow-wrap: anywhere;
+}
 
-/* Frameless Clean Table with Generous Row Spacing */
-.receipt-items-table {
+/* Items */
+.rc-items {
   width: 100%;
   table-layout: fixed;
   border-collapse: collapse;
-  margin-bottom: 0.75rem;
-  border: none !important;
 }
 
-.receipt-items-table th {
-  padding: 0.6rem 0.6rem;
-  background: transparent;
-  border-top: 1.5px solid #111827;
-  border-bottom: 1.5px solid #111827;
-  border-left: none !important;
-  border-right: none !important;
-  font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-main);
-  font-weight: 800;
+.rc-items th {
+  padding: 0 0 2mm;
+  border-bottom: 0.2mm solid #bbb;
+  text-align: left;
 }
 
-.receipt-items-table td {
-  padding: 0.40rem 0.4rem;
-  font-size: 12.5px;
-  color: var(--text-main);
-  line-height: 1;
-  border: none !important;
-  vertical-align: middle;
+.rc-items td {
+  padding: 0.85mm 0;
+  vertical-align: top;
+  overflow-wrap: anywhere;
 }
 
-.item-name {
-  color: var(--text-main);
-  font-weight: 700;
-  font-size: 12.5px;
-  display: block;
+.rc-items tbody tr:first-child td {
+  padding-top: 2mm;
 }
 
-.item-qty {
-  color: var(--text-main);
-  font-weight: 700;
-  font-size: 12.5px;
+.rc-items td:first-child {
+  padding-right: 6mm;
 }
 
-.item-price {
-  color: var(--text-main);
-  font-weight: 600;
-  font-size: 12.5px;
+.rc-items .rc-num {
+  text-align: right;
+  white-space: nowrap;
 }
 
-.item-total {
-  color: var(--text-main);
-  font-weight: 700;
-  font-size: 12.5px;
-}
-
-.page-bottom-anchor {
-  margin-top: 1rem;
-}
-
-/* Spacer — hidden on screen, flex-grows in print to push footer to bottom */
-.print-spacer {
-  display: none;
-}
-
-.receipt-totals-container {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 0.75rem;
-}
-
-.receipt-totals-box {
-  width: 280px;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.88rem;
-  background: transparent;
-  padding: 0;
-  border: none;
-}
-
-.total-row { 
-  display: flex; 
-  justify-content: space-between; 
-  color: var(--text-muted); 
-  font-weight: 600;
-}
-
-.total-val {
-  color: var(--text-main);
-  font-weight: 700;
-}
-
-.text-discount {
-  color: var(--red-600) !important;
-}
-
-.total-row.grand-total {
-  font-size: 1.1rem;
-  font-weight: 800;
-  color: var(--text-main);
-  border-top: 1.5px solid #111827;
-  padding-top: 0.45rem;
-  margin-top: 0.25rem;
-}
-
-.grand-total-val {
-  color: var(--text-main);
-  font-weight: 800;
-}
-
-.receipt-footer {
+.rc-items .rc-empty {
+  padding: 8mm 0;
+  color: #666;
   text-align: center;
-  border-top: none;
-  padding-top: 0;
-  margin-top: 0.75rem;
 }
 
-.signature-section {
+/* Totals and signatures */
+.rc-foot {
+  padding-top: 5mm;
+}
+
+.rc-totals {
+  width: 72mm;
+  margin-left: auto;
+}
+
+.rc-totals > div {
   display: flex;
   justify-content: space-between;
-  margin-top: 24px;
+  padding: 0.8mm 0;
 }
 
-.sig-box {
-  width: 44%;
-  text-align: center;
-  font-size: 0.82rem;
+.rc-totals > div > span:first-child {
+  color: #666;
+}
+
+.rc-totals > .rc-grand {
+  margin-top: 1.5mm;
+  padding-top: 2.5mm;
+  border-top: 0.3mm solid #111;
+  font-size: 12pt;
   font-weight: 700;
-  color: var(--text-main);
 }
 
-.sig-line {
-  border-top: 1.5px solid var(--text-main);
-  margin-bottom: 5px;
+.rc-totals > .rc-grand > span:first-child {
+  color: #111;
 }
 
-/* ==================================================================== */
-/* EXACT FULL A4 PRINT STYLES — Fixed font, natural page breaks        */
-/* ==================================================================== */
+.rc-signatures {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 15mm;
+}
+
+.rc-signatures > div {
+  width: 68mm;
+  padding-top: 1.5mm;
+  border-top: 0.2mm solid #111;
+  color: #666;
+  font-size: 8pt;
+  text-align: center;
+}
+
 @media print {
+  .receipt-card {
+    width: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  /* The page margins live here instead of in @page, and are
+     repeated on every page (see the @page note below) */
+  .rc-sheet {
+    padding: 14mm 15mm;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .rc-items thead {
+    display: table-header-group;
+  }
+
+  .rc-items tr,
+  .rc-head,
+  .rc-meta,
+  .rc-foot {
+    break-inside: avoid;
+  }
+
+  .rc-new-page {
+    break-before: page;
+  }
+
+  .no-print-controls {
+    display: none !important;
+  }
+}
+</style>
+
+<!-- Page setup reaches outside this component, so it cannot be scoped -->
+<style>
+@media print {
+  /* No page margin: that is where browsers print the date, page title,
+     web address and page number */
   @page {
     size: A4 portrait;
-    margin: 12mm 15mm 12mm 15mm !important;
+    margin: 0;
   }
 
-  html, body {
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
-    /* Prevent browser from shrinking content to fit */
-    width: 100% !important;
-    height: auto !important;
-    overflow: visible !important;
-  }
-
-  body * {
-    visibility: hidden !important;
-  }
-
-  #receiptModal,
-  #receiptModal * {
-    visibility: visible !important;
-    box-sizing: border-box !important;
-  }
-
-  #receiptModal {
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
-    width: 100% !important;
-    height: auto !important;
-    min-height: auto !important;
-    max-height: none !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: #ffffff !important;
-    backdrop-filter: none !important;
-    border: none !important;
-    box-shadow: none !important;
-    display: block !important;
-    overflow: visible !important;
-    z-index: 999999 !important;
-  }
-
-  .receipt-card {
-    max-width: 100% !important;
-    width: 100% !important;
-    height: auto !important;
-    max-height: none !important;
-    box-shadow: none !important;
-    border: none !important;
-    outline: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    background: #ffffff !important;
-    color: #000000 !important;
-    overflow: visible !important;
-  }
-
-  .print-page {
-    width: 100% !important;
-    height: auto !important;
-    min-height: 100vh !important; /* Fill at least one full page */
-    display: flex !important;
-    flex-direction: column !important;
-    box-sizing: border-box !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    position: relative !important;
-    page-break-after: auto !important;
-    break-after: auto !important;
-  }
-
-  .page-content-wrapper {
-    flex: 0 0 auto !important;
-    display: block !important;
-  }
-
-  /* Spacer grows to fill remaining space on the last page */
-  .print-spacer {
-    display: block !important;
-    flex: 1 1 auto !important;
-    min-height: 0 !important;
-  }
-
-  .page-bottom-anchor {
-    flex: 0 0 auto !important;
-    margin-top: 0 !important;
-    padding-top: 0.5rem !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
-  /* Company Header */
-  .receipt-header {
-    text-align: center !important;
-    border-bottom: 2px solid #000000 !important;
-    padding-bottom: 0.75rem !important;
-    margin-bottom: 0.75rem !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    page-break-after: avoid !important;
-    break-after: avoid !important;
-  }
-
-  .company-title {
-    color: #000000 !important;
-    font-size: 20pt !important;
-    font-weight: 800 !important;
-    letter-spacing: -0.3px !important;
-    margin: 0 0 4px 0 !important;
-    line-height: 1.15 !important;
-  }
-
-  .company-subtitle {
-    color: #222222 !important;
-    font-size: 10.5pt !important;
-    margin: 1px 0 !important;
-    line-height: 1.3 !important;
-  }
-
-  .official-invoice-tag {
-    display: inline-block !important;
-    background: #f1f5f9 !important;
-    color: #000000 !important;
-    border: 1.5px solid #000000 !important;
-    font-size: 10pt !important;
-    font-weight: 800 !important;
-    padding: 3px 16px !important;
-    margin-top: 6px !important;
-    border-radius: 999px !important;
-    letter-spacing: 0.05em !important;
-  }
-
-  /* Metadata Grid */
-  .receipt-meta-grid {
-    display: grid !important;
-    grid-template-columns: 1.15fr 0.85fr !important;
-    gap: 0.5rem 1.5rem !important;
-    background: #f8fafc !important;
-    border: 1px solid #94a3b8 !important;
-    color: #000000 !important;
-    padding: 0.75rem 1rem !important;
-    margin-bottom: 0.85rem !important;
-    font-size: 10.5pt !important;
-    line-height: 1.4 !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-    page-break-after: avoid !important;
-    break-after: avoid !important;
-  }
-
-  .meta-label {
-    color: #334155 !important;
-    font-size: 10pt !important;
-    font-weight: 600 !important;
-  }
-
-  .meta-val {
-    color: #000000 !important;
-    font-size: 10.5pt !important;
-    font-weight: 700 !important;
-  }
-
-  /* Clean, Frameless Table — consistent 12px font for print */
-  .receipt-items-table {
-    width: 100% !important;
-    table-layout: fixed !important;
-    border-collapse: collapse !important;
-    margin-bottom: 0.5rem !important;
-    border: none !important;
-  }
-
-  .receipt-items-table thead {
-    display: table-header-group !important;
-  }
-
-  .receipt-items-table th {
-    background: transparent !important;
-    color: #000000 !important;
-    border-top: 1.5px solid #000000 !important;
-    border-bottom: 1.5px solid #000000 !important;
-    border-left: none !important;
-    border-right: none !important;
-    padding: 0.5rem 0.4rem !important;
-    font-size: 12px !important;
-    text-transform: uppercase !important;
-    font-weight: 800 !important;
-    letter-spacing: 0.04em !important;
-  }
-
-  .receipt-items-table td {
-    padding: 4px 4px !important;
-    font-size: 12px !important;
-    color: #000000 !important;
-    border: none !important;
-    border-top: none !important;
-    border-bottom: none !important;
-    border-left: none !important;
-    border-right: none !important;
-    line-height: 1.3 !important;
-    vertical-align: middle !important;
-  }
-
-  .item-name {
-    color: #000000 !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    display: block !important;
-  }
-
-  .item-qty {
-    font-size: 12px !important;
-    font-weight: 700 !important;
-  }
-
-  .item-price {
-    font-size: 12px !important;
-    font-weight: 600 !important;
-  }
-
-  .item-total {
-    font-size: 12px !important;
-    font-weight: 700 !important;
-  }
-
-  /* Allow rows to break across pages naturally, but avoid orphaned single rows */
-  .receipt-items-table tr {
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
-  /* Totals Container (Clean, Frameless) */
-  .receipt-totals-container {
-    display: flex !important;
-    justify-content: flex-end !important;
-    margin-top: 0.5rem !important;
-    margin-bottom: 0.6rem !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
-  .receipt-totals-box {
-    width: 290px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 0.35rem !important;
-    font-size: 11pt !important;
-    background: transparent !important;
-    border: none !important;
-    padding: 0 !important;
-  }
-
-  .total-row {
-    display: flex !important;
-    justify-content: space-between !important;
-    color: #334155 !important;
-    font-weight: 600 !important;
-  }
-
-  .total-val {
-    color: #000000 !important;
-    font-weight: 700 !important;
-  }
-
-  .total-row.grand-total {
-    font-size: 13pt !important;
-    padding-top: 0.45rem !important;
-    margin-top: 0.25rem !important;
-    border-top: 1.5px solid #000000 !important;
-  }
-
-  .total-row.grand-total span,
-  .grand-total-val {
-    color: #000000 !important;
-    font-weight: 800 !important;
-  }
-
-  /* Signatures */
-  .receipt-footer {
-    border-top: none !important;
-    padding-top: 0 !important;
-    margin-top: 0 !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
-  .signature-section {
-    display: flex !important;
-    justify-content: space-between !important;
-    margin-top: 1.8rem !important;
-    padding-top: 0.5rem !important;
-    page-break-inside: avoid !important;
-    break-inside: avoid !important;
-  }
-
-  .sig-box {
-    width: 44% !important;
-    text-align: center !important;
-    font-size: 10.5pt !important;
-    font-weight: 700 !important;
-    color: #000000 !important;
-  }
-
-  .sig-line {
-    border-top: 1.5px solid #000000 !important;
-    margin-bottom: 6px !important;
-  }
-
-  .no-print-controls,
-  .modal-footer,
-  .page-screen-divider,
-  button,
-  .btn {
+  /* Only the receipt takes up space; anything else would print as blank pages */
+  body:has(#receiptModal) .og-app-layout > :not(#receiptModal) {
     display: none !important;
+  }
+
+  html:has(#receiptModal),
+  body:has(#receiptModal),
+  body:has(#receiptModal) .og-app-layout {
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+  }
+
+  body #receiptModal {
+    position: static !important;
+    display: block !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #fff !important;
+    backdrop-filter: none !important;
+    animation: none !important;
   }
 }
 </style>

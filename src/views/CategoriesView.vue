@@ -7,8 +7,7 @@
       </div>
       <div class="og-header-actions">
         <button v-if="store.isAdmin" class="btn btn-primary" @click="showAddModal = true">
-          <Plus style="width: 14px; height: 14px;" />
-          <span>+ Add New Category</span>
+          <span>Add New Category</span>
         </button>
       </div>
     </div>
@@ -61,7 +60,7 @@
         <!-- Modal Header -->
         <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between;">
           <div>
-            <h3 style="font-size: 1.25rem; font-weight: 800; color: #FFFFFF; display: flex; align-items: center; gap: 8px;">
+            <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--kb-text-primary); display: flex; align-items: center; gap: 8px;">
               <Package style="width: 22px; height: 22px; color: var(--primary);" />
               <span>{{ selectedCategory }} Products</span>
               <span class="status-badge status-completed" style="font-size: 0.75rem; margin-left: 6px;">
@@ -90,7 +89,7 @@
             />
           </div>
           <router-link to="/products" class="btn btn-primary btn-sm" style="height: 38px; gap: 6px;">
-            <Plus style="width: 14px; height: 14px;" /> Register New Item
+            Register New Item
           </router-link>
         </div>
 
@@ -109,7 +108,7 @@
             </thead>
             <tbody>
               <tr v-for="p in filteredCategoryProducts" :key="p.sku || p.id" style="border-bottom: 1px solid var(--border);">
-                <td style="padding: 0.75rem 1rem; font-size: 0.8rem; font-family: monospace; font-weight: 600; color: var(--primary);">
+                <td style="padding: 0.75rem 1rem; font-size: 0.8rem; font-weight: 600; color: var(--primary);">
                   {{ p.sku || 'SKU-001' }}
                 </td>
                 <td style="padding: 0.75rem 1rem; font-size: 0.875rem; font-weight: 700; color: var(--text-main);">
@@ -155,7 +154,7 @@
     <div v-if="showAddModal" class="modal-overlay" @click.self="showAddModal = false">
       <div class="modal-card">
         <div class="modal-header">
-          <h3 style="font-size: 1.1rem; font-weight: 700; color: #FFFFFF;">
+          <h3 style="font-size: 1.1rem; font-weight: 700; color: var(--kb-text-primary);">
             <Layers style="width: 20px; height: 20px; display: inline-block; vertical-align: middle; margin-right: 6px;" /> 
             Add New Category
           </h3>
@@ -184,7 +183,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { store } from '../store/inventoryStore.js'
-import { Plus, Layers, Trash2, X, ChevronRight, Package, Search } from 'lucide-vue-next'
+import { Layers, Trash2, X, ChevronRight, Package, Search } from 'lucide-vue-next'
 
 const showAddModal = ref(false)
 const selectedCategory = ref(null)
@@ -218,19 +217,29 @@ const filteredCategoryProducts = computed(() => {
   )
 })
 
-function saveCategory() {
+async function saveCategory() {
   if (!newCat.value.name.trim()) return
-  store.addCategory({
-    name: newCat.value.name.trim(),
-    description: newCat.value.description.trim()
-  })
+  try {
+    await store.addCategory({
+      name: newCat.value.name.trim(),
+      description: newCat.value.description.trim()
+    })
+  } catch (err) {
+    alert(`❌ ${err.message || err}`)
+    return
+  }
   newCat.value = { name: '', description: '' }
   showAddModal.value = false
 }
 
-function deleteCategory(cat) {
+async function deleteCategory(cat) {
   if (confirm(`Delete category "${cat.name}"?`)) {
-    store.deleteCategory(cat.id)
+    try {
+      await store.deleteCategory(cat.id)
+    } catch (err) {
+      alert(`❌ ${err.message || err}`)
+      return
+    }
     if (selectedCategory.value === cat.name) {
       selectedCategory.value = null
     }

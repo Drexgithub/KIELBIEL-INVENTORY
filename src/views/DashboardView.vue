@@ -11,7 +11,7 @@
       <div class="og-header-actions">
         <router-link to="/pos" class="btn btn-primary btn-sm" style="font-size: 0.82rem; padding: 6px 14px; display: inline-flex; align-items: center; gap: 6px;">
           <ShoppingCart style="width: 14px; height: 14px;" />
-          <span>+ New Sale (POS)</span>
+          <span>Create Receipt</span>
         </router-link>
       </div>
     </div>
@@ -21,7 +21,6 @@
       <!-- Card 1: Total Revenue -->
       <div class="og-stat-card">
         <div class="og-stat-header">
-          <span style="font-weight: 700; color: #10B981; font-size: 1.1rem;">₱</span>
           <span>Total Revenue</span>
         </div>
         <div class="og-stat-value">
@@ -37,7 +36,6 @@
       <!-- Card 2: Total Clients -->
       <div class="og-stat-card">
         <div class="og-stat-header">
-          <Users class="og-stat-header-icon" />
           <span>Total Clients</span>
         </div>
         <div class="og-stat-value">
@@ -53,7 +51,6 @@
       <!-- Card 3: Total Products in Inventory -->
       <div class="og-stat-card">
         <div class="og-stat-header">
-          <Package class="og-stat-header-icon" />
           <span>Total Products</span>
         </div>
         <div class="og-stat-value">
@@ -68,10 +65,9 @@
       <!-- Card 4: Total Expenses / Capital Cost -->
       <div class="og-stat-card">
         <div class="og-stat-header">
-          <CreditCard class="og-stat-header-icon" />
           <span>Total Expenses (COGS)</span>
         </div>
-        <div class="og-stat-value" style="color: #EC4899;">
+        <div class="og-stat-value" style="color: var(--kb-red-text);">
           ₱{{ formatCompactPeso(totalCogsAllTime) }}
         </div>
         <div class="og-stat-trend positive">
@@ -82,11 +78,11 @@
     </section>
 
     <!-- 3. DATE CALENDAR & DAILY REVENUE / EXPENSES NAVIGATOR CARD -->
-    <section class="og-card" style="margin-bottom: 1.75rem;">
+    <section class="og-card" style="margin-bottom: 20px;">
       <div class="og-card-header" style="flex-wrap: wrap; gap: 1rem;">
         <div>
           <div style="display: flex; align-items: center; gap: 8px;">
-            <Calendar style="width: 20px; height: 20px; color: #2563EB;" />
+            <Calendar style="width: 20px; height: 20px; color: var(--kb-nav-active-text);" />
             <h2 class="og-card-title">Daily Financial Telemetry Calendar</h2>
           </div>
           <div class="og-card-sub">
@@ -116,7 +112,7 @@
             class="btn-dark btn-sm" 
             @click="jumpToLatestActivity" 
             title="Jump to latest date with recorded sales (Oct 20, 2026)"
-            style="border-color: rgba(37, 99, 235, 0.5); color: #60A5FA;"
+            style="border-color: var(--kb-blue-border); color: var(--kb-nav-active-text);"
           >
             Latest Sales Day (Oct 20)
           </button>
@@ -138,9 +134,8 @@
         <div style="background: var(--og-bg-input); padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid var(--og-border-subtle);">
           <div style="font-size: 0.76rem; color: var(--og-text-secondary); font-weight: 500; display: flex; align-items: center; justify-content: space-between;">
             <span>Daily Total Revenue</span>
-            <span style="color: #10B981; font-weight: 700;">↑</span>
           </div>
-          <div style="font-size: 1.45rem; font-weight: 800; color: #FFFFFF; margin: 4px 0;">
+          <div style="font-size: 1.45rem; font-weight: 800; color: var(--kb-text-primary); margin: 4px 0;">
             ₱{{ Number(selectedDayRevenue).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
           </div>
           <div style="font-size: 0.72rem; color: var(--og-text-muted);">
@@ -152,9 +147,8 @@
         <div style="background: var(--og-bg-input); padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid var(--og-border-subtle);">
           <div style="font-size: 0.76rem; color: var(--og-text-secondary); font-weight: 500; display: flex; align-items: center; justify-content: space-between;">
             <span>Daily Total Expenses (COGS)</span>
-            <span style="color: #EC4899; font-weight: 700;">↑</span>
           </div>
-          <div style="font-size: 1.45rem; font-weight: 800; color: #EC4899; margin: 4px 0;">
+          <div style="font-size: 1.45rem; font-weight: 800; color: var(--kb-red-text); margin: 4px 0;">
             ₱{{ Number(selectedDayCogs).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
           </div>
           <div style="font-size: 0.72rem; color: var(--og-text-muted);">
@@ -166,9 +160,8 @@
         <div style="background: var(--og-bg-input); padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid var(--og-border-subtle);">
           <div style="font-size: 0.76rem; color: var(--og-text-secondary); font-weight: 500; display: flex; align-items: center; justify-content: space-between;">
             <span>Daily Net Profit</span>
-            <span style="color: #2563EB; font-weight: 700;">◎</span>
           </div>
-          <div style="font-size: 1.45rem; font-weight: 800; color: #10B981; margin: 4px 0;">
+          <div style="font-size: 1.45rem; font-weight: 800; color: var(--kb-green-text); margin: 4px 0;">
             ₱{{ Number(selectedDayNetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
           </div>
           <div style="font-size: 0.72rem; color: var(--og-text-muted);">
@@ -180,9 +173,8 @@
         <div style="background: var(--og-bg-input); padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid var(--og-border-subtle);">
           <div style="font-size: 0.76rem; color: var(--og-text-secondary); font-weight: 500; display: flex; align-items: center; justify-content: space-between;">
             <span>Receipts & Average Ticket</span>
-            <Receipt style="width: 14px; height: 14px; color: #3B82F6;" />
           </div>
-          <div style="font-size: 1.45rem; font-weight: 800; color: #FFFFFF; margin: 4px 0;">
+          <div style="font-size: 1.45rem; font-weight: 800; color: var(--kb-text-primary); margin: 4px 0;">
             {{ selectedDayReceipts.length }} <span style="font-size: 0.85rem; font-weight: 600; color: var(--og-text-secondary);">receipts</span>
           </div>
           <div style="font-size: 0.72rem; color: var(--og-text-muted);">
@@ -195,7 +187,7 @@
       <!-- Selected Day Itemized Receipts Table (Collapsible or visible if receipts exist) -->
       <div v-if="selectedDayReceipts.length" style="margin-top: 1.25rem; border-top: 1px solid var(--og-border-subtle); padding-top: 1rem;">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-          <span style="font-size: 0.82rem; font-weight: 700; color: #FFFFFF;">
+          <span style="font-size: 0.82rem; font-weight: 700; color: var(--kb-text-primary);">
             Receipts issued on {{ formatDisplayDate(selectedDay) }} ({{ selectedDayReceipts.length }})
           </span>
           <router-link to="/receipts" class="btn-dark btn-sm" style="font-size: 0.72rem;">
@@ -219,16 +211,16 @@
             </thead>
             <tbody>
               <tr v-for="r in selectedDayReceipts" :key="r.receipt_no">
-                <td><strong style="color: #3B82F6; font-family: monospace;">{{ r.receipt_no }}</strong></td>
+                <td><strong style="color: var(--kb-nav-active-text); ">{{ r.receipt_no }}</strong></td>
                 <td style="color: var(--og-text-secondary); font-size: 0.8rem;">{{ formatTime(r.created_at) }}</td>
-                <td style="color: #FFFFFF; font-weight: 600;">{{ r.customer_name }}</td>
+                <td style="color: var(--kb-text-primary); font-weight: 600;">{{ r.customer_name }}</td>
                 <td style="color: var(--og-text-secondary); font-size: 0.8rem;">{{ r.cashier_name }}</td>
                 <td><span class="user-pill">{{ r.payment_method }}</span></td>
-                <td><strong style="color: #10B981;">₱{{ Number(r.grand_total).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong></td>
+                <td><strong style="color: var(--kb-green-text);">₱{{ Number(r.grand_total).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong></td>
                 <td><span class="status-badge status-completed">Paid</span></td>
                 <td style="text-align: right;">
                   <button class="icon-btn" style="width: 28px; height: 28px;" title="Print Receipt" @click="store.openReceipt(r)">
-                    <Printer style="width: 14px; height: 14px; color: #3B82F6;" />
+                    <Printer style="width: 14px; height: 14px; color: var(--kb-nav-active-text);" />
                   </button>
                 </td>
               </tr>
@@ -238,9 +230,9 @@
       </div>
 
       <!-- Empty State for days without recorded transactions -->
-      <div v-else style="margin-top: 1.25rem; padding: 2rem 1rem; text-align: center; background: rgba(255,255,255,0.015); border-radius: 8px; border: 1px dashed var(--og-border-subtle);">
+      <div v-else style="margin-top: 1.25rem; padding: 2rem 1rem; text-align: center; background: var(--kb-bg-input-muted); border-radius: 8px; border: 1px dashed var(--og-border-subtle);">
         <Calendar style="width: 36px; height: 36px; color: var(--og-text-muted); opacity: 0.5; margin-bottom: 0.5rem;" />
-        <div style="font-size: 0.88rem; color: #FFFFFF; font-weight: 600;">
+        <div style="font-size: 0.88rem; color: var(--kb-text-primary); font-weight: 600;">
           No transactions registered on {{ formatDisplayDate(selectedDay) }}.
         </div>
         <div style="font-size: 0.78rem; color: var(--og-text-secondary); margin-top: 4px;">
@@ -253,9 +245,9 @@
     </section>
 
     <!-- 4. MIDDLE ROW: REAL-TIME REVENUE VS EXPENSES OVERVIEW & CATEGORY BREAKDOWN -->
-    <section style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem; margin-bottom: 1.75rem;">
+    <section class="kb-split kb-split-insights">
       
-      <!-- Left Card: Dynamic Real-Time Revenue vs Expenses Spline Wave Chart -->
+      <!-- Left Card: Revenue vs Expenses Bar Chart -->
       <div class="og-card" style="display: flex; flex-direction: column; justify-content: space-between;">
         <div class="og-card-header">
           <div>
@@ -263,94 +255,49 @@
             <div class="og-card-sub">Real monthly revenue and inventory COGS telemetry in Philippine Peso (₱)</div>
           </div>
           <select v-model="selectedPeriodMonths" class="og-pill-select">
-            <option :value="6">Last 6 months ▾</option>
-            <option :value="12">Last 12 months ▾</option>
-            <option :value="3">Last 3 months ▾</option>
+            <option :value="6">Last 6 months</option>
+            <option :value="12">Last 12 months</option>
+            <option :value="3">Last 3 months</option>
           </select>
         </div>
 
-        <!-- Glowing Spline Wave Chart powered by real database points -->
+        <!-- Monthly bar chart powered by real database points -->
         <div style="position: relative; width: 100%; height: 260px; margin-top: 0.5rem;">
           <svg viewBox="0 0 600 240" style="width: 100%; height: 100%; overflow: visible;">
-            <defs>
-              <!-- Blue Wave Gradient (Revenue) -->
-              <linearGradient id="ogRevenueGlow" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#2563EB" stop-opacity="0.5" />
-                <stop offset="60%" stop-color="#2563EB" stop-opacity="0.15" />
-                <stop offset="100%" stop-color="#2563EB" stop-opacity="0.0" />
-              </linearGradient>
-
-              <!-- Orange Wave Gradient (Expenses) -->
-              <linearGradient id="ogExpenseGlow" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.4" />
-                <stop offset="60%" stop-color="#F59E0B" stop-opacity="0.1" />
-                <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.0" />
-              </linearGradient>
-
-              <filter id="neonBlueGlow" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="3" result="blur" />
-                <feMerge>
-                  <feMergeNode in="blur" />
-                  <feMergeNode in="SourceGraphic" />
-                </feMerge>
-              </filter>
-            </defs>
-
             <!-- Horizontal Gridlines & Dynamic Y-Axis Labels in Philippine Peso -->
-            <g stroke="rgba(255, 255, 255, 0.05)" stroke-dasharray="3 3">
-              <line x1="60" y1="20" x2="590" y2="20" />
-              <line x1="60" y1="75" x2="590" y2="75" />
-              <line x1="60" y1="130" x2="590" y2="130" />
-              <line x1="60" y1="185" x2="590" y2="185" />
+            <g stroke="var(--kb-chart-grid)">
+              <line x1="60" y1="30" x2="596" y2="30" />
+              <line x1="60" y1="82" x2="596" y2="82" />
+              <line x1="60" y1="134" x2="596" y2="134" />
+              <line x1="60" y1="185" x2="596" y2="185" />
             </g>
 
-            <g fill="#64748B" font-size="11" font-family="'Plus Jakarta Sans', sans-serif">
-              <text x="5" y="24">{{ chartYLabels[3] }}</text>
-              <text x="5" y="79">{{ chartYLabels[2] }}</text>
-              <text x="5" y="134">{{ chartYLabels[1] }}</text>
-              <text x="15" y="189">{{ chartYLabels[0] }}</text>
+            <g fill="var(--kb-text-muted)" font-size="11" font-family="'Plus Jakarta Sans', sans-serif">
+              <text x="0" y="34">{{ chartYLabels[3] }}</text>
+              <text x="0" y="86">{{ chartYLabels[2] }}</text>
+              <text x="0" y="138">{{ chartYLabels[1] }}</text>
+              <text x="0" y="189">{{ chartYLabels[0] }}</text>
             </g>
 
-            <!-- Wave 1: Area Fill for Real Revenue (Blue) -->
-            <path :d="revenueAreaPath" fill="url(#ogRevenueGlow)" />
-
-            <!-- Wave 1 Stroke: Revenue Spline (Blue) -->
-            <path
-              :d="revenueLinePath"
-              fill="none"
-              stroke="#2563EB"
-              stroke-width="3"
-              stroke-linecap="round"
-              filter="url(#neonBlueGlow)"
-            />
-
-            <!-- Wave 2: Area Fill for Real Expenses (Orange) -->
-            <path :d="expenseAreaPath" fill="url(#ogExpenseGlow)" />
-
-            <!-- Wave 2 Stroke: Expenses Spline (Orange) -->
-            <path
-              :d="expenseLinePath"
-              fill="none"
-              stroke="#F59E0B"
-              stroke-width="2.5"
-              stroke-linecap="round"
-            />
-
-            <!-- Interactive Hover / Month Points -->
-            <g v-for="(pt, idx) in chartPoints" :key="idx" :transform="`translate(${pt.x}, ${pt.revY})`" style="cursor: pointer;" @click="activePointIdx = idx">
-              <circle r="5" :fill="activePointIdx === idx ? '#FFFFFF' : '#2563EB'" stroke="#2563EB" stroke-width="2" />
-              <circle v-if="activePointIdx === idx" r="11" fill="none" stroke="rgba(37, 99, 235, 0.5)" stroke-width="2" />
+            <!-- Paired monthly bars: revenue + expenses (Figma "Sales vs purchases") -->
+            <g v-for="(pt, idx) in chartPoints" :key="idx" class="kb-bar-group" @click="activePointIdx = idx">
+              <rect :x="pt.x - 20" y="22" width="40" height="200" fill="transparent" />
+              <rect
+                :x="pt.x - 16" :y="pt.revY" width="14" :height="Math.max(0, 185 - pt.revY)" rx="6"
+                :fill="activePointIdx === idx ? 'var(--kb-bar-active)' : 'var(--kb-bar-main)'"
+              />
+              <rect :x="pt.x + 2" :y="pt.expY" width="14" :height="Math.max(0, 185 - pt.expY)" rx="6" fill="var(--kb-bar-soft)" />
             </g>
 
             <!-- X-Axis Labels -->
-            <g fill="#94A3B8" font-size="11" font-weight="500" font-family="'Plus Jakarta Sans', sans-serif">
+            <g fill="var(--kb-text-secondary)" font-size="11" font-weight="500" font-family="'Plus Jakarta Sans', sans-serif">
               <text 
                 v-for="(pt, idx) in chartPoints" 
                 :key="'label-' + idx" 
                 :x="pt.x" 
                 y="215" 
                 text-anchor="middle"
-                :style="{ fill: activePointIdx === idx ? '#FFFFFF' : '#94A3B8', fontWeight: activePointIdx === idx ? '700' : '500' }"
+                :style="{ fill: activePointIdx === idx ? 'var(--kb-text-primary)' : 'var(--kb-text-secondary)', fontWeight: activePointIdx === idx ? '700' : '500' }"
               >
                 {{ pt.monthLabel }}
               </text>
@@ -359,25 +306,25 @@
         </div>
 
         <!-- Active Month Tooltip Callout -->
-        <div v-if="activePoint" style="margin: 0.5rem 0; padding: 8px 14px; background: var(--og-bg-input); border-radius: 8px; border: 1px solid var(--og-border-subtle); display: flex; align-items: center; justify-content: space-between; font-size: 0.78rem;">
-          <span style="font-weight: 700; color: #FFFFFF;">
+        <div v-if="activePoint" style="margin: 0.5rem 0; padding: 8px 14px; background: var(--og-bg-input); border-radius: 8px; border: 1px solid var(--og-border-subtle); display: flex; flex-wrap: wrap; gap: 4px 1.25rem; align-items: center; justify-content: space-between; font-size: 0.78rem;">
+          <span style="font-weight: 700; color: var(--kb-text-primary);">
             📅 {{ activePoint.fullMonthLabel }}:
           </span>
-          <div style="display: flex; gap: 1.25rem;">
-            <span style="color: #60A5FA;">Revenue: <strong>₱{{ Number(activePoint.revenue).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong></span>
-            <span style="color: #FBBF24;">Expenses: <strong>₱{{ Number(activePoint.cogs).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong></span>
-            <span style="color: #10B981;">Net: <strong>₱{{ Number(activePoint.revenue - activePoint.cogs).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong></span>
+          <div style="display: flex; flex-wrap: wrap; gap: 4px 1.25rem;">
+            <span style="color: var(--kb-nav-active-text);">Revenue: <strong>₱{{ Number(activePoint.revenue).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong></span>
+            <span style="color: var(--kb-text-secondary);">Expenses: <strong>₱{{ Number(activePoint.cogs).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong></span>
+            <span style="color: var(--kb-green-text);">Net: <strong>₱{{ Number(activePoint.revenue - activePoint.cogs).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong></span>
           </div>
         </div>
 
         <!-- Chart Legend -->
         <div style="display: flex; align-items: center; justify-content: center; gap: 2rem; margin-top: 0.5rem; font-size: 0.8rem; color: var(--og-text-secondary);">
           <div style="display: flex; align-items: center; gap: 7px;">
-            <span style="width: 8px; height: 8px; border-radius: 50%; background: #2563EB;"></span>
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--kb-bar-main);"></span>
             <span>Total Revenue (₱)</span>
           </div>
           <div style="display: flex; align-items: center; gap: 7px;">
-            <span style="width: 8px; height: 8px; border-radius: 50%; background: #F59E0B;"></span>
+            <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--kb-bar-soft);"></span>
             <span>Inventory Expenses / COGS (₱)</span>
           </div>
         </div>
@@ -392,44 +339,29 @@
           </div>
         </div>
 
-        <!-- Dynamic Category Pillar Bars -->
-        <div style="position: relative; width: 100%; height: 240px; display: flex; align-items: flex-end; justify-content: space-around; padding: 0 0.5rem 1rem 0.5rem;">
-          <!-- Guide line -->
-          <div style="position: absolute; left: 0; right: 0; bottom: 35px; height: 1px; background: rgba(255, 255, 255, 0.06);"></div>
-
-          <div 
-            v-for="(cat, idx) in topCategories" 
-            :key="cat.name" 
-            style="display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 2; width: 50px;"
-          >
-            <!-- Hoverable Pillar Bar -->
-            <div 
-              :style="{
-                width: '38px',
-                height: `${Math.max(15, cat.barHeight)}px`,
-                background: cat.colorGradient,
-                borderRadius: '8px 8px 0 0',
-                boxShadow: cat.glow,
-                transition: 'height 0.4s ease'
-              }"
-              :title="`${cat.name}: ₱${Number(cat.sales).toLocaleString('en-US', { minimumFractionDigits: 2 })}`"
-            ></div>
-            <span style="font-size: 0.7rem; color: var(--og-text-secondary); font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55px;">
-              {{ cat.name }}
-            </span>
+        <!-- Category share bars (Figma "Stock value by category") -->
+        <div class="kb-share-list">
+          <div v-for="(cat, idx) in topCategories" :key="cat.name">
+            <div class="kb-share-top">
+              <span>{{ cat.name }}</span>
+              <strong>₱{{ Number(cat.sales).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</strong>
+            </div>
+            <div class="kb-share-track">
+              <div class="kb-share-fill" :style="{ width: cat.barWidth + '%', background: `var(--kb-share-${idx + 1})` }"></div>
+            </div>
           </div>
         </div>
 
         <!-- Category Footprint -->
         <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem; border-top: 1px solid var(--og-border-subtle); font-size: 0.75rem; color: var(--og-text-muted);">
           <span>Leading: <strong>{{ topCategories[0]?.name || 'NESTLE' }}</strong></span>
-          <span style="color: #10B981; font-weight: 700;">₱{{ formatCompactPeso(totalCategorySales) }} catalog sales</span>
+          <span style="color: var(--kb-green-text); font-weight: 700;">₱{{ formatCompactPeso(totalCategorySales) }} catalog sales</span>
         </div>
       </div>
     </section>
 
     <!-- 5. BOTTOM ROW: PRODUCT CATEGORIES OVERVIEW & RECENT DATABASE RECEIPTS -->
-    <section style="display: grid; grid-template-columns: 1fr 1.6fr; gap: 1.25rem;">
+    <section class="kb-split kb-split-activity">
       
       <!-- Left Card: Product Categories Distribution -->
       <div class="og-card">
@@ -439,12 +371,12 @@
             <div class="og-card-sub">Catalog product lines & supplier sources</div>
           </div>
           <router-link to="/categories" class="og-pill-select" style="text-decoration: none; font-size: 0.76rem;">
-            View all ▾
+            View all
           </router-link>
         </div>
 
         <div style="padding: 0.5rem 0;">
-          <div style="font-size: 2.3rem; font-weight: 800; color: #FFFFFF; line-height: 1;">
+          <div style="font-size: 2.3rem; font-weight: 800; color: var(--kb-text-primary); line-height: 1;">
             {{ store.categories.length }} <span style="font-size: 1rem; color: var(--og-text-secondary); font-weight: 600;">Active Lines</span>
           </div>
           <div style="font-size: 0.8rem; color: var(--og-text-secondary); margin-top: 6px;">
@@ -454,11 +386,11 @@
           <div style="display: flex; gap: 1rem; margin-top: 1.25rem;">
             <div style="flex: 1; padding: 12px; background: var(--og-bg-input); border-radius: 8px; border: 1px solid var(--og-border-subtle);">
               <div style="font-size: 0.72rem; color: var(--og-text-muted);">Total Products</div>
-              <div style="font-size: 1.2rem; font-weight: 700; color: #3B82F6; margin-top: 2px;">{{ store.products.length }}</div>
+              <div style="font-size: 1.2rem; font-weight: 700; color: var(--kb-nav-active-text); margin-top: 2px;">{{ store.products.length }}</div>
             </div>
             <div style="flex: 1; padding: 12px; background: var(--og-bg-input); border-radius: 8px; border: 1px solid var(--og-border-subtle);">
               <div style="font-size: 0.72rem; color: var(--og-text-muted);">Suppliers</div>
-              <div style="font-size: 1.2rem; font-weight: 700; color: #10B981; margin-top: 2px;">{{ store.suppliers.length || store.categories.length }}</div>
+              <div style="font-size: 1.2rem; font-weight: 700; color: var(--kb-green-text); margin-top: 2px;">{{ store.suppliers.length || store.categories.length }}</div>
             </div>
           </div>
         </div>
@@ -491,10 +423,10 @@
             <tbody>
               <!-- Live Top 4 Database Receipts -->
               <tr v-for="r in store.receipts.slice(0, 4)" :key="r.receipt_no">
-                <td><strong style="color: #3B82F6; font-family: monospace;">{{ r.receipt_no }}</strong></td>
-                <td style="color: #FFFFFF; font-weight: 600;">{{ r.customer_name || 'Walk-in Customer' }}</td>
+                <td><strong style="color: var(--kb-nav-active-text); ">{{ r.receipt_no }}</strong></td>
+                <td style="color: var(--kb-text-primary); font-weight: 600;">{{ r.customer_name || 'Walk-in Customer' }}</td>
                 <td><span class="user-pill">{{ r.payment_method }}</span></td>
-                <td><strong style="color: #10B981;">₱{{ Number(r.grand_total).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong></td>
+                <td><strong style="color: var(--kb-green-text);">₱{{ Number(r.grand_total).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong></td>
                 <td>
                   <span class="status-badge" :class="r.status === 'Paid' ? 'status-completed' : 'status-pending'">
                     {{ r.status || 'Paid' }}
@@ -502,7 +434,7 @@
                 </td>
                 <td style="text-align: right;">
                   <button class="icon-btn" style="width: 28px; height: 28px;" title="Print Receipt" @click="store.openReceipt(r)">
-                    <Printer style="width: 14px; height: 14px; color: #3B82F6;" />
+                    <Printer style="width: 14px; height: 14px; color: var(--kb-nav-active-text);" />
                   </button>
                 </td>
               </tr>
@@ -517,50 +449,21 @@
       </div>
     </section>
 
-    <!-- Support Modal -->
-    <div v-if="showSupport" class="modal-overlay" @click.self="showSupport = false">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3>Customer Support & System Telemetry</h3>
-          <button class="icon-btn" @click="showSupport = false">✕</button>
-        </div>
-        <div class="modal-body" style="font-size: 0.88rem; line-height: 1.6; color: var(--og-text-secondary);">
-          <p style="color: #FFFFFF; font-weight: 600;">KIEL BIEL CONSUMER GOODS TRADING POS</p>
-          <p>Location: Brgy.42 Rawis, Legazpi City</p>
-          <p>Contact Phone: Cp# 09985317204</p>
-          <p>All database records are verified with zero calculation discrepancies.</p>
-          <div style="margin-top: 1rem; padding: 12px; background: var(--og-bg-input); border-radius: 8px;">
-            <div style="color: #10B981; font-weight: 600;">Currency: Philippine Peso (₱) Active</div>
-            <div style="font-size: 0.76rem; color: var(--og-text-muted);">All statistics synced with live PostgreSQL database</div>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-primary" @click="showSupport = false">Done</button>
-        </div>
-      </div>
-    </div>
-
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { store } from '../store/inventoryStore.js'
-import { 
-  Users, 
-  Package, 
-  CreditCard, 
-  ArrowUpRight, 
-  HelpCircle, 
-  Printer, 
-  Calendar, 
-  ChevronLeft, 
-  ChevronRight, 
-  Receipt,
+import {
+  ArrowUpRight,
+  Printer,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
   ShoppingCart
 } from 'lucide-vue-next'
 
-const showSupport = ref(false)
 const selectedPeriodMonths = ref(6)
 
 // Initialize day navigator to latest active sales date in database (2026-10-20)
@@ -823,47 +726,6 @@ const activePoint = computed(() => {
   return chartPoints.value[activePointIdx.value] || chartPoints.value[chartPoints.value.length - 1]
 })
 
-// Build smooth curved bezier paths
-function generateSmoothPath(points, yProp) {
-  if (!points.length) return ''
-  if (points.length === 1) return `M ${points[0].x} ${points[0][yProp]}`
-
-  let d = `M ${points[0].x} ${points[0][yProp]}`
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = i > 0 ? points[i - 1] : points[i]
-    const p1 = points[i]
-    const p2 = points[i + 1]
-    const p3 = i < points.length - 2 ? points[i + 2] : p2
-
-    const cp1x = p1.x + (p2.x - p0.x) / 6
-    const cp1y = p1[yProp] + (p2[yProp] - p0[yProp]) / 6
-    const cp2x = p2.x - (p3.x - p1.x) / 6
-    const cp2y = p2[yProp] - (p3[yProp] - p1[yProp]) / 6
-
-    d += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${p2.x} ${p2[yProp]}`
-  }
-  return d
-}
-
-const revenueLinePath = computed(() => generateSmoothPath(chartPoints.value, 'revY'))
-const expenseLinePath = computed(() => generateSmoothPath(chartPoints.value, 'expY'))
-
-const revenueAreaPath = computed(() => {
-  const line = revenueLinePath.value
-  if (!line || !chartPoints.value.length) return ''
-  const firstX = chartPoints.value[0].x
-  const lastX = chartPoints.value[chartPoints.value.length - 1].x
-  return `${line} L ${lastX} 185 L ${firstX} 185 Z`
-})
-
-const expenseAreaPath = computed(() => {
-  const line = expenseLinePath.value
-  if (!line || !chartPoints.value.length) return ''
-  const firstX = chartPoints.value[0].x
-  const lastX = chartPoints.value[chartPoints.value.length - 1].x
-  return `${line} L ${lastX} 185 L ${firstX} 185 Z`
-})
-
 // ============================================================================
 // 4. REAL DATABASE CATEGORY SALES BAR CHART
 // ============================================================================
@@ -884,25 +746,11 @@ const topCategories = computed(() => {
   if (!sorted.length) return []
 
   const maxCat = sorted[0][1] || 1
-  const colorSchemes = [
-    { grad: 'linear-gradient(180deg, #3B82F6 0%, #2563EB 100%)', glow: '0 4px 15px rgba(37, 99, 235, 0.4)' },
-    { grad: 'linear-gradient(180deg, #FBBF24 0%, #D97706 100%)', glow: '0 4px 15px rgba(245, 158, 11, 0.35)' },
-    { grad: 'linear-gradient(180deg, #06B6D4 0%, #0891B2 100%)', glow: '0 4px 15px rgba(6, 182, 212, 0.35)' },
-    { grad: 'linear-gradient(180deg, #A855F7 0%, #7C3AED 100%)', glow: '0 4px 15px rgba(168, 85, 247, 0.35)' },
-    { grad: 'linear-gradient(180deg, #EC4899 0%, #DB2777 100%)', glow: '0 4px 15px rgba(236, 72, 153, 0.35)' }
-  ]
-
-  return sorted.map(([name, sales], idx) => {
-    const ratio = Math.max(0.12, sales / maxCat)
-    const barHeight = Math.round(ratio * 165)
-    return {
-      name,
-      sales,
-      barHeight,
-      colorGradient: colorSchemes[idx % colorSchemes.length].grad,
-      glow: colorSchemes[idx % colorSchemes.length].glow
-    }
-  })
+  return sorted.map(([name, sales]) => ({
+    name,
+    sales,
+    barWidth: Math.round(Math.max(0.12, sales / maxCat) * 100)
+  }))
 })
 
 const totalCategorySales = computed(() => {

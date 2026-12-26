@@ -13,20 +13,19 @@
           <span>Export CSV</span>
         </button>
         <router-link to="/pos" class="btn btn-primary">
-          <span>+ Add New Sale</span>
+          <span>Add New Sale</span>
         </router-link>
       </div>
     </div>
 
     <!-- 2. TOP 3 STAT CARDS (Matches Screen 4: Incomes & Expenses) -->
-    <section class="og-stat-grid" style="grid-template-columns: repeat(3, 1fr);">
+    <section class="og-stat-grid">
       <!-- Total Income -->
       <div class="og-stat-card">
         <div class="og-stat-header">
-          <span style="color: #10B981; font-weight: 700;">↑</span>
           <span>Total income</span>
         </div>
-        <div class="og-stat-value" style="color: #FFFFFF;">
+        <div class="og-stat-value" style="color: var(--kb-text-primary);">
           ₱{{ Number(totalIncomeAmount).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
         </div>
         <div class="og-stat-trend positive">
@@ -39,13 +38,12 @@
       <!-- Total Expense -->
       <div class="og-stat-card">
         <div class="og-stat-header">
-          <span style="color: #EC4899; font-weight: 700;">↑</span>
           <span>Total expense</span>
         </div>
-        <div class="og-stat-value" style="color: #FFFFFF;">
+        <div class="og-stat-value" style="color: var(--kb-text-primary);">
           ₱{{ Number(totalExpenseAmount).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
         </div>
-        <div class="og-stat-trend" style="color: #EC4899;">
+        <div class="og-stat-trend" style="color: var(--kb-red-text);">
           <ArrowUpRight style="width: 14px; height: 14px;" />
           <span>+2%</span>
           <span class="og-stat-trend-sub">from last month</span>
@@ -55,10 +53,9 @@
       <!-- Net Profit/Loss -->
       <div class="og-stat-card">
         <div class="og-stat-header">
-          <span style="color: #2563EB; font-weight: 700;">◎</span>
           <span>Net Profit/Loss</span>
         </div>
-        <div class="og-stat-value" style="color: #10B981;">
+        <div class="og-stat-value" style="color: var(--kb-green-text);">
           +₱{{ Number(netProfitAmount).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
         </div>
         <div class="og-stat-trend positive">
@@ -70,7 +67,7 @@
     </section>
 
     <!-- 3. TABLE CARD: RECENT INCOMES & EXPENSES OVERVIEW -->
-    <div class="og-card">
+    <div class="og-card kb-scroll-anchor">
       <div class="og-card-header" style="flex-wrap: wrap; gap: 1rem;">
         <div>
           <h2 class="og-card-title">Receipts Ledger Overview</h2>
@@ -90,7 +87,7 @@
 
           <!-- Status Dropdown -->
           <select v-model="statusFilter" class="og-pill-select" style="height: 36px;">
-            <option value="">All statuses ▾</option>
+            <option value="">All statuses</option>
             <option value="Paid">Paid</option>
             <option value="Unpaid">Unpaid</option>
             <option value="Refunded">Refunded</option>
@@ -118,22 +115,22 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="r in filteredReceipts" :key="r.receipt_no">
+            <tr v-for="r in pagedReceipts" :key="r.receipt_no">
               <td>
-                <strong style="color: #3B82F6; font-family: monospace; font-size: 0.9rem;">
+                <strong style="color: var(--kb-nav-active-text); font-size: 0.9rem;">
                   {{ r.receipt_no }}
                 </strong>
               </td>
               <td style="color: var(--og-text-secondary); font-size: 0.8rem;">{{ r.created_at }}</td>
               <td>
-                <span style="font-weight: 600; color: #FFFFFF;">{{ r.customer_name }}</span>
+                <span style="font-weight: 600; color: var(--kb-text-primary);">{{ r.customer_name }}</span>
               </td>
               <td style="color: var(--og-text-secondary);">{{ r.cashier_name }}</td>
               <td>
                 <span class="user-pill">{{ r.payment_method }}</span>
               </td>
               <td>
-                <span style="font-weight: 700; color: #10B981; font-size: 0.92rem;">
+                <span style="font-weight: 700; color: var(--kb-green-text); font-size: 0.92rem;">
                   +₱{{ Number(r.grand_total).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
                 </span>
               </td>
@@ -156,8 +153,8 @@
                     @click="toggleReceiptPaid(r)"
                     style="height: 30px; font-size: 0.74rem;"
                   >
-                    <CheckCircle2 v-if="isPaid(r)" style="width: 12px; height: 12px; color: #10B981;" />
-                    <Clock v-else style="width: 12px; height: 12px; color: #F59E0B;" />
+                    <CheckCircle2 v-if="isPaid(r)" style="width: 12px; height: 12px; color: var(--kb-green-text);" />
+                    <Clock v-else style="width: 12px; height: 12px; color: var(--kb-amber-text);" />
                     <span>{{ isPaid(r) ? 'Paid' : 'Mark Paid' }}</span>
                   </button>
 
@@ -168,12 +165,12 @@
 
                   <!-- Edit Receipt & Items -->
                   <button class="icon-btn" style="width: 30px; height: 30px;" title="Edit Receipt & Products" @click="store.openEditReceipt(r)">
-                    <Edit3 style="width: 14px; height: 14px; color: #3B82F6;" />
+                    <Edit3 style="width: 14px; height: 14px; color: var(--kb-nav-active-text);" />
                   </button>
 
                   <!-- Direct Print -->
                   <button class="icon-btn" style="width: 30px; height: 30px;" title="Print Receipt" @click="directPrint(r)">
-                    <Printer style="width: 14px; height: 14px; color: #10B981;" />
+                    <Printer style="width: 14px; height: 14px; color: var(--kb-green-text);" />
                   </button>
 
                   <!-- Delete Receipt -->
@@ -193,33 +190,24 @@
       </div>
 
       <!-- Pagination Footer -->
-      <div class="og-pagination-bar">
-        <span>Showing {{ filteredReceipts.length }} of {{ store.receipts.length }} row(s)</span>
-        <div class="og-pagination-controls">
-          <button class="og-page-btn">&lt; Previous</button>
-          <button class="og-page-btn active">1</button>
-          <button class="og-page-btn">2</button>
-          <button class="og-page-btn">3</button>
-          <button class="og-page-btn">Next &gt;</button>
-        </div>
-      </div>
+      <PaginationBar v-model:page="page" :total="filteredReceipts.length" label="Receipt pages" />
     </div>
 
     <!-- 4. DELETE RECEIPT CONFIRMATION MODAL -->
     <transition name="fade">
       <div v-if="receiptToDelete" class="modal-overlay" @click.self="receiptToDelete = null">
         <div class="modal-card" style="max-width: 450px; text-align: center; padding: 2rem;">
-          <div style="width: 56px; height: 56px; border-radius: 50%; background: rgba(239, 68, 68, 0.15); color: #EF4444; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
+          <div style="width: 56px; height: 56px; border-radius: 50%; background: var(--kb-red-bg); color: var(--kb-red-text); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
             <Trash2 style="width: 28px; height: 28px;" />
           </div>
 
-          <h3 style="font-size: 1.25rem; font-weight: 800; color: #FFFFFF; margin-bottom: 0.5rem;">
+          <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--kb-text-primary); margin-bottom: 0.5rem;">
             Delete Receipt?
           </h3>
 
           <p style="font-size: 0.88rem; color: var(--og-text-secondary); line-height: 1.5; margin-bottom: 1.25rem;">
-            Are you sure you want to permanently delete receipt <strong style="color: #3B82F6; font-family: monospace;">{{ receiptToDelete.receipt_no }}</strong> for <strong>{{ receiptToDelete.customer_name || 'Walk-in Customer' }}</strong> (₱{{ Number(receiptToDelete.grand_total).toLocaleString('en-US', { minimumFractionDigits: 2 }) }})?
-            <br><span style="color: #10B981; font-size: 0.8rem; font-weight: 600; display: block; margin-top: 6px;">📦 All products inside this receipt will automatically be returned to inventory stock.</span>
+            Are you sure you want to permanently delete receipt <strong style="color: var(--kb-nav-active-text); ">{{ receiptToDelete.receipt_no }}</strong> for <strong>{{ receiptToDelete.customer_name || 'Walk-in Customer' }}</strong> (₱{{ Number(receiptToDelete.grand_total).toLocaleString('en-US', { minimumFractionDigits: 2 }) }})?
+            <br><span style="color: var(--kb-green-text); font-size: 0.8rem; font-weight: 600; display: block; margin-top: 6px;">📦 All products inside this receipt will automatically be returned to inventory stock.</span>
           </p>
 
           <div v-if="deleteError" class="status-badge status-cancelled" style="padding: 8px 12px; font-size: 0.82rem; margin-bottom: 1rem;">
@@ -240,7 +228,6 @@
               class="btn btn-danger w-100" 
               @click="confirmDeleteReceipt"
               :disabled="isDeleting"
-              style="background: #DC2626; border-color: #DC2626; color: #FFFFFF; font-weight: 700;"
             >
               <span v-if="isDeleting" class="btn-spinner" style="width: 14px; height: 14px; border-width: 2px;"></span>
               <span>{{ isDeleting ? 'Deleting...' : 'Delete Permanently' }}</span>
@@ -256,6 +243,8 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { store } from '../store/inventoryStore.js'
+import { usePagination } from '../composables/usePagination.js'
+import PaginationBar from '../components/PaginationBar.vue'
 import { 
   Download, 
   Search, 
@@ -324,9 +313,15 @@ const filteredReceipts = computed(() => {
   })
 })
 
-function toggleReceiptPaid(r) {
+const { page, pagedItems: pagedReceipts } = usePagination(filteredReceipts, [search, filterDate, statusFilter])
+
+async function toggleReceiptPaid(r) {
   const newStatus = isPaid(r) ? 'Unpaid' : 'Paid'
-  store.updateReceiptStatus(r.receipt_no, newStatus)
+  try {
+    await store.updateReceiptStatus(r.receipt_no, newStatus)
+  } catch (err) {
+    alert(`❌ ${err.message || err}`)
+  }
 }
 
 function directPrint(r) {

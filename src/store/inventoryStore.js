@@ -1,5 +1,10 @@
-import { reactive } from 'vue'
+import { reactive, watch } from 'vue'
 import { supabase } from '../supabase.js'
+import { connection, contactedWithin } from '../offline/connection.js'
+import { readSavedCopy, writeSavedCopy } from '../offline/savedCopy.js'
+
+// Name shown for the admin and printed as the cashier on new receipts
+export const ADMIN_NAME = 'Neko Dje'
 
 let activeLoadPromise = null
 
@@ -90,7 +95,7 @@ export const store = reactive({
 
   login(email, role = 'Admin User', name = '') {
     this.currentUser = {
-      name: name || 'Kiel Hedrix',
+      name: name || ADMIN_NAME,
       email: email,
       role: 'Admin User',
       isAuthenticated: true
@@ -118,7 +123,7 @@ export const store = reactive({
   ],
   purchases: [],
   notifications: [
-    { id: 1, title: 'POS System Ready', desc: 'System connected to Supabase backend database.', time: 'Just now', unread: true }
+    { id: 1, title: 'System Ready', desc: 'System connected to Supabase backend database.', time: 'Just now', unread: false }
   ],
 
   // Persistent POS Draft Order State (retains encoded items across page changes)
@@ -464,6 +469,8 @@ export const store = reactive({
     if (activeLoadPromise) return activeLoadPromise
 
     activeLoadPromise = (async () => {
+      // On a very slow connection, show the saved copy while the load continues
+      const slowTimer = setTimeout(showSavedCopy, 6000)
       try {
         // 1. Fetch ALL Products using range pagination so catalog > 1000 rows is never truncated
         const { data: prods, error: prodErr } = await fetchAllSupabaseRows(() =>
@@ -474,6 +481,7 @@ export const store = reactive({
         } else if (prods) {
           this.products = prods.map(normalizeProductRow)
         }
+        if (!connection.online) return
 
         // 2. Fetch ALL Receipts & Receipt Items with relational join and range pagination
         const { data: recs, error: recErr } = await fetchAllSupabaseRows(() =>
@@ -577,9 +585,19 @@ export const store = reactive({
             totalOrders: Number(c.total_orders || 0)
           }))
         }
+
+        if (connection.online) {
+          connection.live = true
+          connection.usingSavedCopy = false
+          connection.lastSync = Date.now()
+          if (!prodErr && !recErr) keepSavedCopy()
+        }
       } catch (err) {
         console.error('Error fetching Supabase data:', err)
       } finally {
+        clearTimeout(slowTimer)
+        // Also replaces anything a load that broke off halfway left behind
+        if (!connection.online) await showSavedCopy()
         activeLoadPromise = null
       }
     })()
@@ -900,6 +918,7 @@ export const store = reactive({
   async addReceipt(newReceipt) {
     const createdAtIso = new Date().toISOString()
     let receiptPayload = null
+    let connectionLost = false
 
     if (supabase) {
       try {
@@ -941,7 +960,7 @@ export const store = reactive({
           receipt_no: newReceipt.receipt_no,
           invoice_no: newReceipt.invoice_no,
           customer_name: (newReceipt.customer_name || 'Walk-in Customer').trim(),
-          cashier_name: (newReceipt.cashier_name || this.currentUser.name || 'Admin User').trim(),
+          cashier_name: (newReceipt.cashier_name || this.currentUser.name || ADMIN_NAME).trim(),
           payment_method: (newReceipt.payment_method || 'Cash').trim(),
           subtotal: Number(newReceipt.subtotal) || 0,
           discount: Number(newReceipt.discount) || 0,
@@ -957,7 +976,8 @@ export const store = reactive({
 
         if (recErr) {
           console.error('Supabase addReceipt error:', recErr)
-          alert('Warning: Could not save receipt to cloud database: ' + (recErr.message || JSON.stringify(recErr)))
+          connectionLost = !connection.online
+          if (!connectionLost) alert('Warning: Could not save receipt to cloud database: ' + (recErr.message || JSON.stringify(recErr)))
         } else {
           // 2. Insert Receipt Line Items
           if (newReceipt.items && newReceipt.items.length) {
@@ -988,6 +1008,10 @@ export const store = reactive({
       } catch (err) {
         console.error('Supabase addReceipt error:', err)
       }
+    }
+
+    if (connectionLost) {
+      throw new Error('The connection dropped while saving. When the internet is back, check Receipts first, then complete this order again if it is not there.')
     }
 
     // Local reactive update
@@ -1348,80 +1372,154 @@ export const store = reactive({
   // ====================================================================
   // CUSTOMERS ACTIONS
   // ====================================================================
+  // Each action saves to the database first and only then changes the list, and
+  // throws when the save fails, so the screen never shows something unsaved.
   async addCustomer(customer) {
-    const newCust = {
-      name: customer.name,
+    const { data, error } = await supabase.from('customers').insert([{
+      name: String(customer.name || '').trim(),
       phone: customer.phone || '',
       category: customer.category || 'Retail',
       address: customer.address || '',
       total_spent: 0,
       total_orders: 0
+    }]).select()
+
+    if (error || !data?.length) {
+      console.error('Supabase addCustomer error:', error)
+      throw new Error(error?.message || 'The database did not confirm the new client.')
     }
 
-    if (supabase) {
-      try {
-        const { data, error } = await supabase.from('customers').insert([newCust]).select()
-        if (!error && data && data.length) {
-          this.customers.unshift({
-            id: data[0].id,
-            name: data[0].name,
-            phone: data[0].phone,
-            category: data[0].category,
-            address: data[0].address,
-            totalSpent: 0,
-            totalOrders: 0
-          })
-          return
-        }
-      } catch (err) {
-        console.error('Supabase addCustomer error:', err)
-      }
-    }
-
-    this.customers.unshift({
-      id: Date.now(),
-      name: customer.name,
-      phone: customer.phone || '',
-      category: customer.category || 'Retail',
-      address: customer.address || '',
+    const saved = data[0]
+    const customerRow = {
+      id: saved.id,
+      name: saved.name,
+      email: saved.email || '',
+      phone: saved.phone || '',
+      category: saved.category || 'Retail',
+      address: saved.address || '',
       totalSpent: 0,
       totalOrders: 0
-    })
+    }
+    this.customers.unshift(customerRow)
+    return customerRow
   },
 
-  async updateCustomer(customer) {
+  // Matching on the name as well as the id protects real records: before the
+  // first load finishes the list holds sample clients whose ids (1-4) can
+  // belong to different people in the database.
+  async updateCustomer(original, changes) {
     const updatedFields = {
-      name: customer.name,
-      phone: customer.phone,
-      category: customer.category,
-      address: customer.address
+      name: String(changes.name || '').trim(),
+      phone: changes.phone || '',
+      category: changes.category || 'Retail',
+      address: changes.address || ''
     }
 
-    if (supabase && customer.id) {
-      try {
-        await supabase.from('customers').update(updatedFields).eq('id', customer.id)
-      } catch (err) {
-        console.error('Supabase updateCustomer error:', err)
-      }
+    const { data, error } = await supabase.from('customers')
+      .update(updatedFields).eq('id', original.id).eq('name', original.name).select('id')
+    if (error) {
+      console.error('Supabase updateCustomer error:', error)
+      throw new Error(error.message || 'Database rejected the client update.')
     }
+    if (!data?.length) throw new Error('This client was not found in the database. Refresh the page and try again.')
 
-    const idx = this.customers.findIndex(c => c.id === customer.id)
+    const idx = this.customers.findIndex(c => c.id === original.id)
     if (idx !== -1) {
       this.customers[idx] = { ...this.customers[idx], ...updatedFields }
     }
   },
 
-  async deleteCustomer(id) {
-    if (supabase) {
-      try {
-        await supabase.from('customers').delete().eq('id', id)
-      } catch (err) {
-        console.error('Supabase deleteCustomer error:', err)
-      }
+  async deleteCustomer(customer) {
+    const { data, error } = await supabase.from('customers')
+      .delete().eq('id', customer.id).eq('name', customer.name).select('id')
+    if (error) {
+      console.error('Supabase deleteCustomer error:', error)
+      throw new Error(error.message || 'Failed to delete the client from the database.')
     }
-    this.customers = this.customers.filter(c => c.id !== id)
+    if (!data?.length) throw new Error('This client was not found in the database. Refresh the page and try again.')
+
+    this.customers = this.customers.filter(c => c.id !== customer.id)
   }
 })
+
+// ====================================================================
+// OFFLINE USE
+// ====================================================================
+const SAVED_LISTS = ['products', 'receipts', 'categories', 'suppliers', 'purchases', 'customers']
+
+function keepSavedCopy() {
+  if (!connection.live || !connection.online) return
+  return writeSavedCopy(Object.fromEntries(SAVED_LISTS.map(name => [name, store[name]])))
+}
+
+// Only fills in when the database has not been loaded in this visit, so an
+// older copy never replaces newer records.
+async function showSavedCopy() {
+  if (connection.live) return
+  const copy = await readSavedCopy()
+  if (!copy || connection.live) return
+  SAVED_LISTS.forEach(name => {
+    if (Array.isArray(copy.records[name])) store[name] = copy.records[name]
+  })
+  connection.lastSync = copy.savedAt
+  connection.usingSavedCopy = true
+}
+
+async function canReachDatabase() {
+  if (!navigator.onLine) {
+    connection.online = false
+    return false
+  }
+  await supabase.from('categories').select('id').limit(1).retry(false).abortSignal(AbortSignal.timeout(8000))
+  return connection.online
+}
+
+// Runs before every change. Refusing is safer than accepting a change that
+// would look saved here and never reach the database.
+async function requireDatabase() {
+  const wasOffline = !connection.online || connection.usingSavedCopy
+  if (!contactedWithin(10000) && !(await canReachDatabase())) {
+    throw new Error('You are offline, so this was not saved. Please try again when the internet is back.')
+  }
+  if (!connection.live || wasOffline) {
+    await store.loadAllFromSupabase()
+    if (!connection.online || !connection.live) {
+      throw new Error('The database could not be reached, so this was not saved. Please try again in a moment.')
+    }
+    if (wasOffline) {
+      throw new Error('The internet is back and your records were just refreshed. This was not saved yet. Please check it and save again.')
+    }
+  }
+}
+
+const CHANGES = [
+  'addStockToProduct', 'addProduct', 'updateProduct', 'deleteProduct',
+  'addReceipt', 'updateReceiptStatus', 'updateReceipt', 'deleteReceipt',
+  'addCategory', 'deleteCategory',
+  'addSupplier', 'deleteSupplier', 'addSupplierPurchase', 'deletePurchase',
+  'addCustomer', 'updateCustomer', 'deleteCustomer'
+]
+
+CHANGES.forEach(name => {
+  const change = store[name]
+  store[name] = async (...args) => {
+    await requireDatabase()
+    const result = await change.apply(store, args)
+    if (!connection.online) {
+      throw new Error('The connection dropped while saving. When the internet is back, check the record before trying again.')
+    }
+    keepSavedCopy()
+    return result
+  }
+})
+
+watch(() => connection.online, online => {
+  if (!online) showSavedCopy()
+})
+window.addEventListener('online', () => store.loadAllFromSupabase())
+setInterval(() => {
+  if (!connection.online && navigator.onLine) store.loadAllFromSupabase()
+}, 20000)
 
 // Auto-load data from Supabase on application load
 store.loadAllFromSupabase()

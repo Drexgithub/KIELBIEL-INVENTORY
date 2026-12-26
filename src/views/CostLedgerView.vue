@@ -7,14 +7,14 @@
       </div>
       <div class="og-header-actions">
         <div class="og-badge active" style="padding: 6px 14px; font-size: 0.8rem;">
-          <DollarSign style="width: 14px; height: 14px; color: #10B981;" />
+          <DollarSign style="width: 14px; height: 14px; color: var(--kb-green-text);" />
           <span>Average Margin: {{ averageMargin.toFixed(1) }}%</span>
         </div>
       </div>
     </div>
 
     <!-- Product Cost & Margin Table -->
-    <div class="card">
+    <div class="card kb-scroll-anchor">
       <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
         <h2 class="card-title">Product Purchase Price Ledger</h2>
         <div class="search-container" style="max-width: 320px;">
@@ -39,8 +39,8 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="p in filteredProducts" :key="p.id">
-              <td><span style="font-family: monospace; font-weight: 700; color: var(--primary);">{{ p.sku }}</span></td>
+            <tr v-for="p in pagedProducts" :key="p.id">
+              <td><span style="font-weight: 700; color: var(--primary);">{{ p.sku }}</span></td>
               <td><strong style="color: var(--text-main);">{{ p.name }}</strong></td>
               <td><span class="user-pill" style="display: inline-block; font-size: 0.75rem; padding: 2px 10px;">{{ p.category }}</span></td>
               
@@ -77,7 +77,7 @@
               </td>
 
               <!-- Profit per unit -->
-              <td class="font-bold" :style="{ color: (p.price - p.cost) >= 0 ? '#34D399' : '#F87171' }">
+              <td class="font-bold" :style="{ color: (p.price - p.cost) >= 0 ? 'var(--kb-green-text)' : 'var(--kb-red-text)' }">
                 ₱{{ (p.price - p.cost).toFixed(2) }}
               </td>
 
@@ -106,6 +106,8 @@
           </tbody>
         </table>
       </div>
+
+      <PaginationBar v-model:page="page" :total="filteredProducts.length" label="Cost ledger pages" />
     </div>
   </div>
 </template>
@@ -113,6 +115,8 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { store } from '../store/inventoryStore.js'
+import { usePagination } from '../composables/usePagination.js'
+import PaginationBar from '../components/PaginationBar.vue'
 import { DollarSign, Search, Save } from 'lucide-vue-next'
 
 const search = ref('')
@@ -126,6 +130,8 @@ const filteredProducts = computed(() => {
     p.category.toLowerCase().includes(q)
   )
 })
+
+const { page, pagedItems: pagedProducts } = usePagination(filteredProducts, search)
 
 const averageMargin = computed(() => {
   if (!store.products.length) return 0

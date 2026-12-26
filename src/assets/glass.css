@@ -1,0 +1,724 @@
+/* ========================================================================== */
+/* GLASS LAYER                                                                */
+/* macOS / iOS style frosted material on top of the Figma tokens declared in  */
+/* onlygenius.css. Loaded last. Visual only: remove the import to switch off. */
+/* ========================================================================== */
+
+:root {
+  --kb-bg-image:
+    radial-gradient(52vw 46vh at 4% 2%, rgba(96, 165, 250, 0.38), transparent 70%),
+    radial-gradient(44vw 50vh at 100% 12%, rgba(165, 180, 252, 0.34), transparent 70%),
+    radial-gradient(58vw 52vh at 78% 104%, rgba(103, 197, 252, 0.34), transparent 70%),
+    linear-gradient(136deg, rgb(212, 228, 255) 0%, rgb(246, 249, 255) 37.5%, rgb(220, 238, 255) 83.333%);
+
+  --kb-glass-blur: blur(26px) saturate(180%);
+  --kb-glass-sheen: linear-gradient(165deg, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.08) 45%, rgba(255, 255, 255, 0.22) 100%);
+  --kb-glass-edge: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 -1px 0 rgba(255, 255, 255, 0.40);
+  --kb-glass-btn-edge: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 -1px 0 rgba(15, 27, 51, 0.10);
+
+  --kb-header-bg: rgba(255, 255, 255, 0.45);
+  --kb-sidebar-bg: rgba(255, 255, 255, 0.34);
+  --kb-card-bg: rgba(255, 255, 255, 0.54);
+  --kb-card-bg-data: rgba(255, 255, 255, 0.78);
+  --kb-card-shadow: 0 1px 2px rgba(15, 27, 51, 0.04), 0 12px 32px rgba(29, 78, 216, 0.09);
+  --kb-bg-modal: rgba(250, 252, 255, 0.86);
+  --kb-bg-popover: rgba(252, 253, 255, 0.98);
+  --kb-modal-overlay: rgba(15, 27, 51, 0.28);
+  --kb-table-header-bg: rgba(232, 240, 253, 0.72);
+  --kb-border-subtle: rgba(178, 196, 224, 0.42);
+
+  /* Slightly deeper than Figma so small text stays readable on translucent panels */
+  --kb-text-muted: #5f6f89;
+  --kb-text-faint: #6a7993;
+
+  --kb-blue-border: rgba(29, 78, 216, 0.18);
+
+  /* Chart colours (Figma) */
+  --kb-bar-main: #3b82f6;
+  --kb-bar-active: #1d4ed8;
+  --kb-bar-soft: #a9cdfd;
+  --kb-share-1: #1d4ed8;
+  --kb-share-2: #2563eb;
+  --kb-share-3: #60a5fa;
+  --kb-share-4: #93c5fd;
+  --kb-share-5: #bfdbfe;
+}
+
+[data-theme='dark'],
+:root[data-theme='dark'],
+html[data-theme='dark'] {
+  --kb-bg-image:
+    radial-gradient(52vw 46vh at 4% 2%, rgba(37, 99, 235, 0.30), transparent 70%),
+    radial-gradient(44vw 50vh at 100% 12%, rgba(79, 70, 229, 0.24), transparent 70%),
+    radial-gradient(58vw 52vh at 78% 104%, rgba(14, 116, 190, 0.26), transparent 70%),
+    linear-gradient(136deg, rgb(11, 21, 48) 0%, rgb(10, 18, 36) 37.5%, rgb(12, 27, 61) 83.333%);
+
+  --kb-glass-sheen: linear-gradient(165deg, rgba(148, 180, 255, 0.10) 0%, rgba(148, 180, 255, 0.02) 45%, rgba(148, 180, 255, 0.05) 100%);
+  --kb-glass-edge: inset 0 1px 0 rgba(200, 218, 255, 0.16), inset 0 -1px 0 rgba(200, 218, 255, 0.04);
+  --kb-glass-btn-edge: inset 0 1px 0 rgba(255, 255, 255, 0.26), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+
+  --kb-header-bg: rgba(14, 23, 45, 0.55);
+  --kb-header-border: rgba(148, 176, 230, 0.16);
+  --kb-sidebar-bg: rgba(20, 32, 60, 0.42);
+  --kb-card-bg: rgba(20, 32, 60, 0.58);
+  --kb-card-bg-data: rgba(16, 26, 50, 0.82);
+  --kb-card-bg-hover: rgba(28, 43, 78, 0.72);
+  --kb-card-border: rgba(148, 176, 230, 0.18);
+  --kb-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.20), 0 12px 32px rgba(0, 0, 0, 0.28);
+  --kb-bg-modal: rgba(17, 27, 51, 0.90);
+  --kb-bg-popover: rgba(19, 30, 56, 0.98);
+  --kb-modal-overlay: rgba(4, 9, 20, 0.58);
+  --kb-table-header-bg: rgba(12, 21, 42, 0.62);
+  --kb-border-subtle: rgba(148, 176, 230, 0.14);
+  --kb-nav-active-bg: rgba(96, 145, 240, 0.18);
+  --kb-text-muted: #93a3be;
+  --kb-text-faint: #8494b0;
+
+  --kb-blue-border: rgba(96, 165, 250, 0.28);
+
+  --kb-bar-active: #93c5fd;
+  --kb-bar-soft: #33539a;
+  --kb-share-1: #3b82f6;
+  --kb-share-2: #3574e2;
+  --kb-share-3: #3167cc;
+  --kb-share-4: #2f5bb0;
+  --kb-share-5: #2d4f94;
+}
+
+/* --- Ambient backdrop: gives the glass something to refract ---------------- */
+html,
+body,
+.og-app-layout {
+  background-image: var(--kb-bg-image) !important;
+  background-attachment: fixed !important;
+}
+
+.login-page,
+.login-page.is-dark {
+  background-image: var(--kb-bg-image) !important;
+}
+
+/* --- Shell ----------------------------------------------------------------- */
+/* clip, not hidden: hidden creates a scroll container and un-pins the header */
+.og-app-layout {
+  overflow-x: clip;
+}
+
+@media (min-width: 901px) {
+  .icon-btn.kb-mobile-menu-btn {
+    display: none;
+  }
+}
+
+.og-topbar {
+  backdrop-filter: var(--kb-glass-blur);
+  -webkit-backdrop-filter: var(--kb-glass-blur);
+  box-shadow: 0 6px 24px rgba(29, 78, 216, 0.05), inset 0 -1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.og-main-layout {
+  padding-left: 24px;
+}
+
+.og-sidebar {
+  width: 244px;
+  padding: 18px 10px 12px;
+  border-radius: 26px;
+  background: var(--kb-glass-sheen), var(--kb-sidebar-bg);
+  border: 1px solid var(--kb-card-border);
+  box-shadow: var(--kb-card-shadow), var(--kb-glass-edge);
+  backdrop-filter: var(--kb-glass-blur);
+  -webkit-backdrop-filter: var(--kb-glass-blur);
+  min-height: calc(100vh - 129px);
+  max-height: calc(100vh - 129px);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.og-sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.og-nav-item.active {
+  box-shadow: var(--kb-nav-active-shadow), var(--kb-glass-edge);
+}
+
+.og-surprise-box {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: var(--kb-glass-edge);
+}
+
+.og-page-title {
+  font-size: 36px;
+}
+
+/* --- Glass panels ---------------------------------------------------------- */
+.card,
+.og-card,
+.og-stat-card {
+  background-image: var(--kb-glass-sheen) !important;
+  box-shadow: var(--kb-card-shadow), var(--kb-glass-edge) !important;
+  backdrop-filter: var(--kb-glass-blur);
+  -webkit-backdrop-filter: var(--kb-glass-blur);
+}
+
+.og-stat-grid {
+  gap: 20px;
+}
+
+.og-stat-card:hover {
+  border-color: var(--kb-card-border);
+  transform: translateY(-2px);
+}
+
+/* Tables need a calmer, more solid pane. The blur is dropped as well: the
+   product list can hold 1000+ rows and blurring that much area is slow. */
+.card:has(.table),
+.og-card:has(.table) {
+  background-color: var(--kb-card-bg-data) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Search dropdowns sit over other text, so they stay nearly opaque */
+.card .card,
+.product-dropdown-card {
+  background-color: var(--kb-bg-popover) !important;
+  background-image: none !important;
+  border-radius: 16px !important;
+  padding: 6px !important;
+  box-shadow: var(--kb-modal-shadow) !important;
+}
+
+/* --- Card headers and edge-to-edge tables (Figma) -------------------------- */
+.card-header,
+.og-card-header {
+  border-bottom: none;
+  padding: 0;
+  margin-bottom: 16px;
+}
+
+.card > .table-responsive,
+.og-card > .table-responsive {
+  width: calc(100% + 44px);
+  margin: 0 -22px;
+}
+
+.card > .table-responsive:first-child {
+  margin-top: -20px;
+  border-radius: 19px 19px 0 0;
+}
+
+.card > .table-responsive:last-child {
+  margin-bottom: -20px;
+  border-radius: 0 0 19px 19px;
+}
+
+.card > .table-responsive th:first-child,
+.card > .table-responsive td:first-child,
+.og-card > .table-responsive th:first-child,
+.og-card > .table-responsive td:first-child {
+  padding-left: 22px;
+}
+
+.card > .table-responsive th:last-child,
+.card > .table-responsive td:last-child,
+.og-card > .table-responsive th:last-child,
+.og-card > .table-responsive td:last-child {
+  padding-right: 22px;
+}
+
+.og-tabs-bar {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+/* IDs, amounts and pills read better on one line */
+.og-dashboard-page .table td:first-child,
+.og-receipts-page .table td:first-child,
+.og-receipts-page .table td:nth-child(6),
+.og-products-page .table td:nth-child(2),
+.og-cost-page .table td:first-child,
+.table .user-pill,
+.table .btn {
+  white-space: nowrap;
+}
+
+.og-dashboard-page .kb-split .table th,
+.og-dashboard-page .kb-split .table td,
+.og-cost-page .table th,
+.og-cost-page .table td,
+.og-receipts-page .table th,
+.og-receipts-page .table td {
+  padding-left: 9px;
+  padding-right: 9px;
+}
+
+.table td.text-center {
+  text-align: center;
+}
+
+/* One status marker is enough: drop the dot when the badge has an icon */
+.status-badge:has(svg)::before {
+  display: none;
+}
+
+a.og-pill-select {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.user-pill {
+  background-color: var(--kb-primary-soft);
+  border-color: transparent;
+  color: var(--kb-text-primary);
+}
+
+/* --- Two-column page sections --------------------------------------------- */
+.kb-split {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.kb-split > * {
+  min-width: 0;
+}
+
+.kb-split-insights { grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); }
+.kb-split-activity { grid-template-columns: minmax(260px, 1fr) minmax(0, 1.65fr); }
+.kb-split-pos { grid-template-columns: minmax(0, 1fr) 360px; align-items: flex-start; }
+
+@media (max-width: 1180px) {
+  .kb-split-insights,
+  .kb-split-activity,
+  .kb-split-pos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kb-split-pos > .card {
+    position: static !important;
+  }
+}
+
+/* --- Dashboard charts ------------------------------------------------------ */
+.kb-bar-group {
+  cursor: pointer;
+}
+
+.kb-bar-group rect {
+  transition: fill 0.2s ease;
+}
+
+.kb-share-list {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  flex: 1;
+  padding-bottom: 18px;
+}
+
+.kb-share-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--kb-text-primary);
+}
+
+.kb-share-top strong {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.kb-share-track {
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--kb-track-bg);
+  overflow: hidden;
+}
+
+.kb-share-fill {
+  height: 100%;
+  border-radius: 9999px;
+  transition: width 0.4s ease;
+}
+
+/* --- Controls -------------------------------------------------------------- */
+/* Clear glass buttons. Every button shares one recipe: a see-through tint, a
+   bright top edge and a soft sheen. A kind of button only sets its tint
+   (--g-rgb), how strong it is (--g-a) and a text colour dark enough to read. */
+:root {
+  --g-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.10) 46%, rgba(255, 255, 255, 0.30) 100%);
+  --g-line: rgba(255, 255, 255, 0.80);
+  --g-inset: inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(255, 255, 255, 0.45);
+  --g-ring-a: 0.24;
+  --g-drop-a: 0.14;
+  --g-neutral: 120, 146, 190;
+  --g-neutral-ink: var(--kb-text-primary);
+  --g-blue-ink: #1a43bd;
+  --g-blue-a: 0.26;
+  --g-green-ink: #166340;
+  --g-red-ink: #a82e23;
+}
+
+html[data-theme='dark'] {
+  --g-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.03) 46%, rgba(255, 255, 255, 0.09) 100%);
+  --g-line: rgba(255, 255, 255, 0.17);
+  --g-inset: inset 0 1px 1px rgba(255, 255, 255, 0.30), inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+  --g-ring-a: 0.22;
+  --g-drop-a: 0.10;
+  --g-neutral: 148, 176, 230;
+  --g-blue-ink: #ffffff;
+  --g-blue-a: 0.58;
+  --g-green-ink: #86efac;
+  --g-red-ink: #fca5a5;
+}
+
+.btn,
+.btn-dark,
+.btn-outline,
+.btn-link,
+.btn-date-pill,
+.icon-btn,
+.og-page-btn,
+.og-tab-pill,
+.og-pill-select,
+.kb-theme-toggle,
+.kb-theme-opt.active,
+.kb-avatar-trigger,
+.pill-signin-btn,
+.quick-add-btn,
+.qty-btn {
+  --g-rgb: var(--g-neutral);
+  --g-a: 0.12;
+  --g-ink: var(--g-neutral-ink);
+  background: var(--g-sheen), rgba(var(--g-rgb), var(--g-a)) !important;
+  /* Without this the sheen repeats under the border and draws a dark edge */
+  background-origin: border-box !important;
+  color: var(--g-ink);
+  border: 1px solid var(--g-line);
+  box-shadow:
+    0 0 0 0.75px rgba(var(--g-rgb), var(--g-ring-a)),
+    0 4px 14px rgba(var(--g-rgb), var(--g-drop-a)),
+    var(--g-inset);
+  backdrop-filter: blur(10px) saturate(190%);
+  -webkit-backdrop-filter: blur(10px) saturate(190%);
+}
+
+.btn-primary,
+.pos-checkout-btn,
+.pill-signin-btn,
+.quick-add-btn,
+.kb-theme-opt.active,
+.og-page-btn.active,
+.og-tab-pill.active,
+.btn-date-pill.active {
+  --g-rgb: 59, 130, 246;
+  --g-a: var(--g-blue-a);
+  --g-ink: var(--g-blue-ink);
+  color: var(--g-ink) !important;
+  font-weight: 700;
+}
+
+.btn-mint,
+.btn-secondary {
+  --g-rgb: 34, 170, 100;
+  --g-a: 0.20;
+  --g-ink: var(--g-green-ink);
+  color: var(--g-ink) !important;
+}
+
+.btn-danger,
+.icon-btn.text-danger {
+  --g-rgb: 224, 72, 60;
+  --g-a: 0.18;
+  --g-ink: var(--g-red-ink);
+  color: var(--g-ink) !important;
+}
+
+.icon-btn.text-danger {
+  --g-a: 0.10;
+}
+
+.btn:hover:not(:disabled),
+.btn-dark:hover:not(:disabled),
+.btn-outline:hover:not(:disabled),
+.btn-link:hover:not(:disabled),
+.btn-date-pill:hover,
+.icon-btn:hover:not(:disabled),
+.og-page-btn:hover:not(:disabled),
+.og-tab-pill:hover,
+.og-pill-select:hover,
+.kb-avatar-trigger:hover,
+.pill-signin-btn:hover:not(:disabled),
+.qty-btn:hover:not(:disabled) {
+  --g-a: 0.24;
+  --g-drop-a: 0.26;
+  filter: none;
+  text-decoration: none;
+  border-color: var(--g-line);
+}
+
+.btn-primary:hover:not(:disabled),
+.pos-checkout-btn:hover:not(:disabled),
+.pill-signin-btn:hover:not(:disabled),
+.og-page-btn.active:hover:not(:disabled),
+.og-tab-pill.active:hover,
+.btn-date-pill.active:hover {
+  --g-a: calc(var(--g-blue-a) + 0.12);
+}
+
+.btn-mint:hover:not(:disabled),
+.btn-secondary:hover:not(:disabled),
+.btn-danger:hover:not(:disabled) {
+  --g-a: 0.32;
+}
+
+/* A table can hold hundreds of buttons on a flat panel, where blurring shows
+   nothing and only slows scrolling. Same look, no blur. */
+.table .btn,
+.table .btn-dark,
+.table .icon-btn {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.btn-link {
+  padding: 5px 14px;
+  border-radius: 9999px;
+}
+
+/* The two steppers sit joined to a number field, so they stay square-edged */
+.qty-btn {
+  border-width: 0;
+  box-shadow: var(--g-inset);
+}
+
+.quick-add-btn {
+  border-radius: 9999px;
+}
+
+.og-page-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.kb-page-gap {
+  min-width: 18px;
+  text-align: center;
+  color: var(--kb-text-muted);
+}
+
+/* Keeps the card heading clear of the pinned header after a page change */
+.kb-scroll-anchor {
+  scroll-margin-top: 92px;
+}
+
+.btn:active:not(:disabled),
+.btn-dark:active:not(:disabled),
+.icon-btn:active {
+  transform: scale(0.97);
+}
+
+/* The rounded wrapper is the field; the input inside must not draw its own box */
+.og-app-layout .search-container input[type="text"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.btn:focus-visible,
+.btn-dark:focus-visible,
+.icon-btn:focus-visible,
+.og-nav-item:focus-visible,
+.og-tab-pill:focus-visible,
+.kb-theme-opt:focus-visible {
+  outline: 2px solid var(--kb-primary-bright);
+  outline-offset: 2px;
+}
+
+[data-theme='dark'] input,
+[data-theme='dark'] select {
+  color-scheme: dark;
+}
+
+.og-app-layout select option,
+.modal-card select option {
+  background: var(--kb-surface-elevated);
+  color: var(--kb-text-primary);
+}
+
+/* --- Modals and popovers --------------------------------------------------- */
+.modal-overlay {
+  background: var(--kb-modal-overlay);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+.modal-card {
+  background: var(--kb-glass-sheen), var(--kb-bg-modal);
+  color: var(--kb-text-primary);
+  border: 1px solid var(--kb-card-border);
+  border-radius: 24px;
+  padding: 0;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--kb-modal-shadow), var(--kb-glass-edge);
+}
+
+.modal-card.kb-popover {
+  background: var(--kb-bg-popover);
+  border-radius: 18px;
+}
+
+.modal-header {
+  margin-bottom: 0;
+  border-bottom: 1px solid var(--kb-border-subtle);
+}
+
+.modal-header h3,
+.modal-header h4 {
+  color: var(--kb-text-primary);
+}
+
+.modal-header .icon-btn {
+  color: var(--kb-text-secondary);
+  flex-shrink: 0;
+}
+
+.modal-header .icon-btn:hover {
+  color: var(--kb-text-primary);
+}
+
+.modal-body label,
+.modal-card label {
+  color: var(--kb-text-secondary);
+}
+
+.modal-card input:disabled {
+  background-color: var(--kb-bg-input-muted) !important;
+  color: var(--kb-text-secondary) !important;
+}
+
+.modal-footer {
+  border-top: 1px solid var(--kb-border-subtle);
+}
+
+.modal-body .modal-footer {
+  background: transparent;
+}
+
+/* The on-screen receipt is a sheet of paper: always light, in both themes */
+.printable-a4-document {
+  --kb-text-primary: #0f1b33;
+  --kb-btn-secondary-bg: #ffffff;
+  --kb-btn-secondary-hover: #f3f7fd;
+  --kb-border-input: #dce4f0;
+  --kb-border-hover: #c3d1e6;
+  --kb-border-subtle: #e6ecf7;
+  --kb-table-header-bg: transparent;
+  --g-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.10) 46%, rgba(255, 255, 255, 0.30) 100%);
+  --g-line: rgba(255, 255, 255, 0.80);
+  --g-ring-a: 0.24;
+  --g-neutral: 120, 146, 190;
+  --g-neutral-ink: #0f1b33;
+  --g-blue-ink: #1a43bd;
+  --g-blue-a: 0.26;
+  --g-green-ink: #166340;
+  --kb-green-bg: #ddf1e4;
+  --kb-green-text: #1e7a4f;
+  --kb-green-border: rgba(30, 122, 79, 0.16);
+  --primary: #1d4ed8;
+  --primary-light: #e0eaff;
+}
+
+/* --- Small screens --------------------------------------------------------- */
+@media (max-width: 900px) {
+  .og-main-layout {
+    padding: 16px;
+  }
+  .og-sidebar {
+    top: 81px;
+    left: 8px;
+    bottom: 8px;
+    min-height: 0;
+    max-height: none;
+    background: var(--kb-bg-popover);
+  }
+}
+
+@media (max-width: 640px) {
+  .og-page-title {
+    font-size: 28px;
+  }
+  .kb-user-meta,
+  .kb-brand-name,
+  .og-topbar-actions .btn-dark span {
+    display: none;
+  }
+  .kb-topbar-left {
+    gap: 8px;
+  }
+  .og-topbar-actions {
+    gap: 6px;
+  }
+}
+
+/* --- Fallbacks: solid panels when transparency is unwanted or unsupported -- */
+@media (prefers-reduced-transparency: reduce) {
+  .btn,
+  .btn-dark,
+  .btn-outline,
+  .icon-btn,
+  .pill-signin-btn {
+    background-color: var(--kb-card-bg) !important;
+  }
+  :root {
+    --kb-header-bg: #f7faff;
+    --kb-sidebar-bg: #f7faff;
+    --kb-card-bg: #ffffff;
+    --kb-card-bg-data: #ffffff;
+    --kb-bg-modal: #ffffff;
+    --kb-glass-blur: none;
+  }
+  html[data-theme='dark'] {
+    --kb-header-bg: #111a2e;
+    --kb-sidebar-bg: #111a2e;
+    --kb-card-bg: #111a2e;
+    --kb-card-bg-data: #111a2e;
+    --kb-bg-modal: #111a2e;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn-dark,
+  .icon-btn,
+  .og-stat-card,
+  .modal-card {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media print {
+  html,
+  body,
+  .og-app-layout {
+    background-image: none !important;
+  }
+}
+
+/* --- Admin name in the top bar -------------------------------------------- */
+.kb-admin-name {
+  padding: 0 6px;
+  color: var(--kb-text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}

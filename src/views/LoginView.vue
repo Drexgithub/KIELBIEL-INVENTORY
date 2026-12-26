@@ -1,165 +1,201 @@
 <template>
-  <div class="login-page">
-    
-    <!-- LEFT COLUMN: AUTHENTICATION FORM -->
-    <div class="login-left-column">
-      
-      <!-- Top Brand Header (matches top-left of reference) -->
-      <header class="brand-header">
-        <div class="brand-logo-wrap">
-          <img src="/logo.png" alt="KIELBIEL Logo" class="brand-icon-img" />
+  <div class="login-page" :class="{ 'is-dark': store.darkMode }">
+
+    <!-- LEFT PANEL: ROYAL BLUE BRAND SHOWCASE (Matches Figma Brand Panel) -->
+    <div class="brand-panel">
+      <div class="brand-top">
+        <span class="brand-name">KB System</span>
+      </div>
+
+      <div class="brand-message">
+        <div class="headline-group">
+          <h1 class="brand-headline">
+            Every item, every receipt, every cost — in one place.
+          </h1>
+          <p class="brand-subheadline">
+            KB System keeps your stock levels, receipts and product costs balanced in real time, so you always know what you have and what it cost.
+          </p>
         </div>
-        <span class="brand-title">kielbiel</span>
-      </header>
 
-      <!-- Center Form Wrapper -->
-      <main class="login-main-form">
-        <div class="form-container">
-          
-          <h1 class="signin-heading">Sign in</h1>
-
-          <!-- Error Feedback Banner -->
-          <transition name="fade">
-            <div v-if="errorMessage" class="error-banner">
-              <AlertCircle class="error-icon" />
-              <span>{{ errorMessage }}</span>
+        <!-- Floating Preview Card (Matches Figma Preview Card) -->
+        <div class="preview-card">
+          <div class="preview-header">
+            <div>
+              <div class="preview-label">Inventory value</div>
+              <div class="preview-value">₱482,960.40</div>
             </div>
-          </transition>
-
-          <form @submit.prevent="handleLogin" class="auth-form">
-            
-            <!-- Email / Username Field -->
-            <div class="form-field">
-              <label for="email" class="field-label">Email address</label>
-              <div class="input-container" :class="{ 'is-focused': emailFocused }">
-                <input
-                  id="email"
-                  type="text"
-                  v-model="email"
-                  placeholder="Enter your email"
-                  autocomplete="username"
-                  required
-                  class="field-input"
-                  @focus="emailFocused = true"
-                  @blur="emailFocused = false"
-                />
-                <div class="input-affix">
-                  <KeyRound class="key-badge-icon" />
-                </div>
-              </div>
+            <div class="trend-pill">
+              <TrendingUp style="width: 14px; height: 14px;" />
+              <span>+8.2%</span>
             </div>
+          </div>
 
-            <!-- Password Field -->
-            <div class="form-field">
-              <label for="password" class="field-label">Password</label>
-              <div class="input-container" :class="{ 'is-focused': passFocused }">
-                <input
-                  id="password"
-                  :type="showPassword ? 'text' : 'password'"
-                  v-model="password"
-                  placeholder="Enter your password"
-                  autocomplete="current-password"
-                  required
-                  class="field-input"
-                  @focus="passFocused = true"
-                  @blur="passFocused = false"
-                />
-                <button
-                  type="button"
-                  class="input-affix password-toggle-btn"
-                  @click="showPassword = !showPassword"
-                  :title="showPassword ? 'Hide password' : 'Show password'"
-                  tabindex="-1"
-                >
-                  <EyeOff v-if="showPassword" class="eye-icon" />
-                  <Eye v-else class="eye-icon" />
-                </button>
-              </div>
+          <div class="mini-chart" aria-hidden="true">
+            <div
+              v-for="(bar, idx) in previewBars"
+              :key="idx"
+              class="mini-bar"
+              :class="bar.tone"
+              :style="{ height: bar.height + 'px' }"
+            ></div>
+          </div>
+
+          <div class="preview-stats">
+            <div class="preview-stat-box">
+              <div class="stat-num">1,284</div>
+              <div class="stat-lbl">Products</div>
             </div>
-
-            <!-- Action Row: Black Pill Button + Forgot Password Link -->
-            <div class="form-action-row">
-              <button type="submit" class="pill-signin-btn" :disabled="isLoading">
-                <span v-if="isLoading" class="btn-spinner"></span>
-                <span>{{ isLoading ? 'Signing in...' : 'Sign in' }}</span>
-              </button>
-              
-              <a href="#" class="forgot-pwd-link" @click.prevent="showForgotModal = true">
-                Forgot password?
-              </a>
+            <div class="preview-stat-box">
+              <div class="stat-num">326</div>
+              <div class="stat-lbl">Receipts</div>
             </div>
-
-            <!-- Sign Up / Help Notice -->
-            <div class="form-footer-row">
-              <span class="footer-prompt">Don't have an account?</span>
-              <a href="#" class="signup-link" @click.prevent="showSignUpHelp = true">Sign up</a>
+            <div class="preview-stat-box">
+              <div class="stat-num">18</div>
+              <div class="stat-lbl">Low stock</div>
             </div>
-
-          </form>
-
+          </div>
         </div>
-      </main>
+      </div>
 
-      <!-- Bottom Subtle Support / Copyright -->
-      <footer class="login-left-footer">
-        <span>© 2026 KIEL BIEL CONSUMER GOODS TRADING • Authorized Personnel Access</span>
+      <footer class="brand-footer">
+        <ShieldCheck style="width: 16px; height: 16px; flex-shrink: 0;" />
+        <span>Secured with 256-bit encryption &nbsp;·&nbsp; © 2026 KIEL BIEL CONSUMER GOODS TRADING</span>
       </footer>
-
     </div>
 
-    <!-- RIGHT COLUMN: MINIMALIST LUXURY BLACK CARD -->
-    <div class="login-right-column">
-      <div class="black-display-card">
-        
-        <!-- Ambient Background Silk & Glow Accents inside Black Card -->
-        <div class="card-ambient-glow"></div>
-        <div class="card-subtle-radial"></div>
-        <div class="card-mesh-pattern"></div>
+    <!-- RIGHT PANEL: AUTHENTICATION FORM -->
+    <div class="form-panel">
+      <!-- Theme Toggle Pill (Top Right) -->
+      <div class="kb-theme-toggle login-theme-toggle" role="group" aria-label="Theme mode">
+        <button
+          type="button"
+          class="kb-theme-opt"
+          :class="{ active: !store.darkMode }"
+          title="Light mode"
+          @click="setTheme(false)"
+        >
+          <Sun style="width: 15px; height: 15px;" />
+        </button>
+        <button
+          type="button"
+          class="kb-theme-opt"
+          :class="{ active: store.darkMode }"
+          title="Dark mode"
+          @click="setTheme(true)"
+        >
+          <Moon style="width: 15px; height: 15px;" />
+        </button>
+      </div>
 
-        <!-- Centerpiece Luxury Enterprise Badge -->
-        <div class="card-centerpiece">
-          <div class="card-emblem-halo">
-            <div class="card-emblem-box">
-              <img src="/logo.png" alt="KIELBIEL Security Emblem" class="emblem-img" />
+      <div class="form-container">
+        <div class="form-header">
+          <h2 class="signin-heading">Welcome back</h2>
+          <p class="signin-subtitle">Sign in to your KB System admin workspace.</p>
+        </div>
+
+        <!-- Error Feedback Banner -->
+        <transition name="fade">
+          <div v-if="errorMessage" class="error-banner">
+            <AlertCircle class="error-icon" />
+            <span>{{ errorMessage }}</span>
+          </div>
+        </transition>
+
+        <form @submit.prevent="handleLogin" class="auth-form">
+          <!-- Email / Username Field -->
+          <div class="form-field">
+            <label for="email" class="field-label">Email address</label>
+            <div class="input-container" :class="{ 'is-focused': emailFocused }">
+              <Mail class="input-prefix-icon" />
+              <input
+                id="email"
+                type="text"
+                v-model="email"
+                placeholder="Enter your email or username"
+                autocomplete="username"
+                required
+                class="field-input"
+                @focus="emailFocused = true"
+                @blur="emailFocused = false"
+              />
             </div>
           </div>
-          
-          <div class="card-typography">
-            <span class="card-eyebrow">ENTERPRISE INVENTORY &amp; POS</span>
-            <h2 class="card-title">KIELBIEL CONSUMER</h2>
-            <p class="card-description">
-              Real-time telemetry, automated stock control, and point-of-sale intelligence engineered for high-velocity commercial operations.
-            </p>
-          </div>
-        </div>
 
-        <!-- Floating corner metrics for high-tech aesthetic -->
-        <div class="card-bottom-bar">
-          <div class="metric-item">
-            <span class="metric-label">SECURE ENCRYPTION</span>
-            <span class="metric-val">TLS 1.3 / AES-256</span>
+          <!-- Password Field -->
+          <div class="form-field">
+            <label for="password" class="field-label">Password</label>
+            <div class="input-container" :class="{ 'is-focused': passFocused }">
+              <Lock class="input-prefix-icon" />
+              <input
+                id="password"
+                :type="showPassword ? 'text' : 'password'"
+                v-model="password"
+                placeholder="Enter your password"
+                autocomplete="current-password"
+                required
+                class="field-input has-suffix"
+                @focus="passFocused = true"
+                @blur="passFocused = false"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                @click="showPassword = !showPassword"
+                :title="showPassword ? 'Hide password' : 'Show password'"
+                tabindex="-1"
+              >
+                <EyeOff v-if="showPassword" class="eye-icon" />
+                <Eye v-else class="eye-icon" />
+              </button>
+            </div>
           </div>
-          <div class="metric-item">
-            <span class="metric-label">CURRENCY STANDARD</span>
-            <span class="metric-val">PHP (₱) Active</span>
-          </div>
-          <div class="metric-item">
-            <span class="metric-label">SYSTEM BUILD</span>
-            <span class="metric-val">v2.4 Enterprise</span>
-          </div>
-        </div>
 
+          <!-- Options Row -->
+          <div class="options-row">
+            <label class="remember-label">
+              <input type="checkbox" v-model="rememberMe" class="remember-native-cb" />
+              <span class="custom-checkbox" :class="{ checked: rememberMe }">
+                <Check v-if="rememberMe" style="width: 12px; height: 12px; color: #ffffff;" />
+              </span>
+              <span>Remember me for 30 days</span>
+            </label>
+
+            <a href="#" class="forgot-pwd-link" @click.prevent="showForgotModal = true">
+              Forgot password?
+            </a>
+          </div>
+
+          <!-- Primary Gradient Sign In Pill Button -->
+          <button type="submit" class="pill-signin-btn" :disabled="isLoading">
+            <span v-if="isLoading" class="btn-spinner"></span>
+            <span>{{ isLoading ? 'Signing in...' : 'Sign in' }}</span>
+            <ArrowRight v-if="!isLoading" style="width: 18px; height: 18px;" />
+          </button>
+
+          <!-- Divider -->
+          <div class="divider-row">
+            <span class="divider-line"></span>
+            <span class="divider-text">ACCESS</span>
+            <span class="divider-line"></span>
+          </div>
+
+          <!-- Access Provisioning Note -->
+          <div class="access-note">
+            <span class="footer-prompt">Need an account?</span>
+            <a href="#" class="signup-link" @click.prevent="showSignUpHelp = true">Contact your administrator</a>
+          </div>
+        </form>
       </div>
     </div>
 
     <!-- Forgot Password Modal -->
     <transition name="fade">
       <div v-if="showForgotModal" class="modal-overlay" @click.self="showForgotModal = false">
-        <div class="modal-card">
+        <div class="modal-card" style="max-width: 440px;">
           <div class="modal-header">
             <h3>Reset Password</h3>
-            <button type="button" class="close-btn" @click="showForgotModal = false">
-              <X class="modal-close-icon" />
+            <button type="button" class="icon-btn" @click="showForgotModal = false">
+              <X style="width: 16px; height: 16px;" />
             </button>
           </div>
           <form @submit.prevent="handleResetPassword" class="modal-body">
@@ -168,20 +204,20 @@
             </p>
             <div class="modal-field">
               <label>Email Address</label>
-              <input 
-                type="email" 
-                v-model="resetEmail" 
-                class="modal-input" 
-                placeholder="admin@kielbiel.com" 
-                required 
+              <input
+                type="email"
+                v-model="resetEmail"
+                class="form-input"
+                placeholder="admin@kielbiel.com"
+                required
               />
             </div>
             <div v-if="resetSuccessMessage" class="modal-success-banner">
               {{ resetSuccessMessage }}
             </div>
-            <div class="modal-footer">
-              <button type="button" class="btn-cancel" @click="showForgotModal = false">Cancel</button>
-              <button type="submit" class="btn-confirm">Send Reset Link</button>
+            <div class="modal-footer" style="margin: 1rem -24px -22px -24px;">
+              <button type="button" class="btn-dark btn-sm" @click="showForgotModal = false">Cancel</button>
+              <button type="submit" class="btn btn-primary btn-sm">Send Reset Link</button>
             </div>
           </form>
         </div>
@@ -191,25 +227,25 @@
     <!-- Sign Up Notice Modal -->
     <transition name="fade">
       <div v-if="showSignUpHelp" class="modal-overlay" @click.self="showSignUpHelp = false">
-        <div class="modal-card">
+        <div class="modal-card" style="max-width: 440px;">
           <div class="modal-header">
             <h3>Access Provisioning</h3>
-            <button type="button" class="close-btn" @click="showSignUpHelp = false">
-              <X class="modal-close-icon" />
+            <button type="button" class="icon-btn" @click="showSignUpHelp = false">
+              <X style="width: 16px; height: 16px;" />
             </button>
           </div>
           <div class="modal-body">
             <p class="modal-instruction">
               Self-service registration is restricted to authorized commercial personnel. New cashier or administrator credentials are created by system administration.
             </p>
-            <div class="contact-box">
+            <div class="kb-inset-box">
               <div class="contact-label">ADMINISTRATIVE CONTACT</div>
-              <div class="contact-name">Kiel Hedrix • System Administrator</div>
+              <div class="contact-name">{{ ADMIN_NAME }} • System Administrator</div>
               <div class="contact-email">admin@kielbiel.com</div>
             </div>
-            <div class="modal-footer" style="margin-top: 1.5rem;">
-              <button type="button" class="btn-confirm" @click="showSignUpHelp = false">Understood</button>
-            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary btn-sm" @click="showSignUpHelp = false">Understood</button>
           </div>
         </div>
       </div>
@@ -219,16 +255,32 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { store } from '../store/inventoryStore.js'
+import { store, ADMIN_NAME } from '../store/inventoryStore.js'
 import { supabase } from '../supabase.js'
-import { KeyRound, Eye, EyeOff, AlertCircle, X } from 'lucide-vue-next'
+import { connection } from '../offline/connection.js'
+import { rememberOfflineLogin, forgetOfflineLogin, checkOfflineLogin } from '../offline/offlineLogin.js'
+import {
+  Mail,
+  Lock,
+  Eye,
+  EyeOff,
+  AlertCircle,
+  X,
+  Check,
+  ArrowRight,
+  ShieldCheck,
+  TrendingUp,
+  Sun,
+  Moon
+} from 'lucide-vue-next'
 
 const router = useRouter()
 const email = ref('')
 const password = ref('')
 const showPassword = ref(false)
+const rememberMe = ref(true)
 const isLoading = ref(false)
 const errorMessage = ref('')
 const emailFocused = ref(false)
@@ -239,18 +291,37 @@ const resetEmail = ref('')
 const resetSuccessMessage = ref('')
 const showSignUpHelp = ref(false)
 
+const previewBars = [
+  { height: 34, tone: 'soft' },
+  { height: 48, tone: 'soft' },
+  { height: 40, tone: 'soft' },
+  { height: 56, tone: 'soft' },
+  { height: 44, tone: 'soft' },
+  { height: 62, tone: 'soft' },
+  { height: 52, tone: 'soft' },
+  { height: 70, tone: 'soft' },
+  { height: 58, tone: 'mid' },
+  { height: 66, tone: 'mid' },
+  { height: 60, tone: 'mid' },
+  { height: 72, tone: 'peak' }
+]
+
+function setTheme(dark) {
+  if (store.darkMode !== dark) {
+    store.toggleDarkMode()
+  }
+}
+
 onMounted(() => {
-  document.documentElement.style.backgroundColor = '#FFFFFF'
-  document.body.style.backgroundColor = '#FFFFFF'
+  if (store.darkMode) {
+    document.documentElement.setAttribute('data-theme', 'dark')
+  } else {
+    document.documentElement.removeAttribute('data-theme')
+  }
   const savedUser = localStorage.getItem('remembered_login_user')
   if (savedUser) {
     email.value = savedUser
   }
-})
-
-onUnmounted(() => {
-  document.documentElement.style.backgroundColor = ''
-  document.body.style.backgroundColor = ''
 })
 
 async function handleLogin() {
@@ -270,13 +341,19 @@ async function handleLogin() {
         .select('*')
         .or(`username.eq.${inputEmail},email.eq.${inputEmail}`)
         .eq('password', inputPass)
+        .retry(false)
 
       if (!error && data && data.length > 0) {
         userObj = {
-          name: data[0].full_name || data[0].username,
+          name: /admin/i.test(data[0].role || '') ? ADMIN_NAME : (data[0].full_name || data[0].username),
           email: data[0].email || inputEmail,
           role: 'Admin User'
         }
+        rememberOfflineLogin(inputEmail, inputPass, userObj)
+      } else if (!error) {
+        forgetOfflineLogin(inputEmail)
+      } else if (!connection.online) {
+        userObj = await checkOfflineLogin(inputEmail, inputPass)
       }
     } catch (err) {
       console.error('Supabase user auth error:', err)
@@ -288,7 +365,7 @@ async function handleLogin() {
     const isValAdmin = (inputEmail === 'admin@kielbiel.com' || inputEmail === 'admin') && inputPass === 'KielBiel2026#Admin'
     if (isValAdmin) {
       userObj = {
-        name: 'Kiel Hedrix',
+        name: ADMIN_NAME,
         email: 'admin@kielbiel.com',
         role: 'Admin User'
       }
@@ -297,13 +374,19 @@ async function handleLogin() {
 
   // 3. Reject any unauthorized credentials
   if (!userObj) {
-    errorMessage.value = 'Invalid username/email or password. Please try again.'
+    errorMessage.value = connection.online
+      ? 'Invalid username/email or password. Please try again.'
+      : 'You are offline. Check your details, or sign in once with internet on this device first.'
     isLoading.value = false
     return
   }
 
   // Store remembered user
-  localStorage.setItem('remembered_login_user', email.value)
+  if (rememberMe.value) {
+    localStorage.setItem('remembered_login_user', email.value)
+  } else {
+    localStorage.removeItem('remembered_login_user')
+  }
 
   store.login(userObj.email, userObj.role, userObj.name)
   isLoading.value = false
@@ -321,104 +404,277 @@ function handleResetPassword() {
 </script>
 
 <style scoped>
-/* Page Shell: Clean Minimalist White Layout Edge-to-Edge */
 .login-page {
   position: fixed;
   inset: 0;
   width: 100vw;
   height: 100vh;
   display: flex;
-  background-color: #FFFFFF !important;
-  color: #111827;
-  font-family: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif;
-  box-sizing: border-box;
+  background: linear-gradient(144.58deg, rgb(212, 228, 255) 0%, rgb(246, 249, 255) 37.5%, rgb(220, 238, 255) 83.333%);
+  color: var(--kb-text-primary);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   overflow: hidden;
   z-index: 10;
 }
 
+.login-page.is-dark {
+  background: linear-gradient(144.58deg, rgb(11, 21, 48) 0%, rgb(10, 18, 36) 37.5%, rgb(12, 27, 61) 83.333%);
+}
+
 /* ========================================= */
-/* LEFT COLUMN: AUTHENTICATION FORM          */
+/* LEFT BRAND PANEL                          */
 /* ========================================= */
-.login-left-column {
-  flex: 0 0 46%;
+.brand-panel {
+  flex: 0 0 44.5%;
+  max-width: 640px;
   min-width: 440px;
-  max-width: 600px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 44px 48px 36px 72px;
-  background-color: #FFFFFF;
-  box-sizing: border-box;
+  padding: 48px 52px;
+  background:
+    radial-gradient(480px 420px at 88% 62%, rgba(59, 130, 246, 0.45), transparent 70%),
+    linear-gradient(122deg, rgb(37, 99, 235) 0%, rgb(11, 30, 91) 71.429%);
+  color: #ffffff;
+  overflow-y: auto;
 }
 
-/* Brand Header */
-.brand-header {
+.brand-top {
   display: flex;
   align-items: center;
   gap: 10px;
 }
 
-.brand-logo-wrap {
-  width: 28px;
-  height: 28px;
-  border-radius: 7px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #000000;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.12);
-  padding: 3px;
-}
-
-.brand-icon-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.brand-title {
-  font-size: 1.3rem;
+.brand-name {
+  font-size: 22px;
   font-weight: 700;
-  letter-spacing: -0.4px;
-  color: #111827;
+  color: #ffffff;
+  letter-spacing: -0.02em;
 }
 
-/* Center Form Area */
-.login-main-form {
+.brand-message {
   display: flex;
   flex-direction: column;
+  gap: 28px;
+  margin: 24px 0;
+}
+
+.headline-group {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.brand-headline {
+  font-size: clamp(28px, 2.7vw, 38px);
+  font-weight: 500;
+  line-height: 1.2;
+  color: #ffffff;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+.brand-subheadline {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #93c5fd;
+  margin: 0;
+}
+
+/* Floating Preview Card */
+.preview-card {
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.98) 0%, rgba(243, 248, 255, 0.93) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  border-radius: 24px;
+  padding: 22px 24px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28), inset 0 1px 0 #ffffff;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  color: #0f1b33;
+}
+
+.login-page.is-dark .preview-card {
+  background: linear-gradient(165deg, rgba(23, 35, 64, 0.94) 0%, rgba(14, 23, 45, 0.88) 100%);
+  border-color: rgba(148, 176, 230, 0.22);
+  color: #e8eefa;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(200, 218, 255, 0.16);
+}
+
+.preview-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.preview-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #5a6b85;
+}
+
+.login-page.is-dark .preview-label {
+  color: #93a3be;
+}
+
+.preview-value {
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-top: 4px;
+}
+
+.trend-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #ddf1e4;
+  color: #1e7a4f;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.login-page.is-dark .trend-pill {
+  background: #0f2e22;
+  color: #4ade80;
+}
+
+.mini-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 72px;
+}
+
+.mini-bar {
+  flex: 1;
+  border-radius: 5px;
+}
+
+.mini-bar.soft {
+  background: #bfdbfe;
+}
+
+.login-page.is-dark .mini-bar.soft {
+  background: #25427e;
+}
+
+.mini-bar.mid {
+  background: #3b82f6;
+}
+
+.mini-bar.peak {
+  background: #1d4ed8;
+}
+
+.preview-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.preview-stat-box {
+  background: #f0f5ff;
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+
+.login-page.is-dark .preview-stat-box {
+  background: #16213a;
+}
+
+.stat-num {
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.stat-lbl {
+  font-size: 12px;
+  color: #5a6b85;
+  margin-top: 2px;
+}
+
+.login-page.is-dark .stat-lbl {
+  color: #93a3be;
+}
+
+.brand-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #60a5fa;
+}
+
+/* ========================================= */
+/* RIGHT FORM PANEL                          */
+/* ========================================= */
+.form-panel {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
-  width: 100%;
+  padding: 48px;
+  overflow-y: auto;
+}
+
+.login-theme-toggle {
+  position: absolute;
+  top: 28px;
+  right: 36px;
 }
 
 .form-container {
   width: 100%;
-  max-width: 390px;
+  max-width: 472px;
+  padding: 36px;
+  border-radius: 30px;
+  background: var(--kb-glass-sheen), var(--kb-card-bg);
+  border: 1px solid var(--kb-card-border);
+  box-shadow: var(--kb-card-shadow), var(--kb-glass-edge);
+  backdrop-filter: var(--kb-glass-blur);
+  -webkit-backdrop-filter: var(--kb-glass-blur);
 }
 
-/* Serif "Sign in" Heading matching reference image */
+.form-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 28px;
+}
+
 .signin-heading {
-  font-family: 'Newsreader', Georgia, 'Times New Roman', serif;
-  font-size: 3.1rem;
+  font-size: 36px;
   font-weight: 500;
-  line-height: 1.1;
-  color: #111827;
-  margin: 0 0 2.25rem 0;
-  letter-spacing: -0.5px;
+  line-height: 1.2;
+  color: var(--kb-text-primary);
+  margin: 0;
+  letter-spacing: -0.025em;
 }
 
-/* Error Banner */
+.signin-subtitle {
+  font-size: 15px;
+  color: var(--kb-text-secondary);
+  margin: 0;
+  line-height: 1.45;
+}
+
 .error-banner {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-radius: 10px;
-  background: #FEE2E2;
-  border: 1px solid #FCA5A5;
-  color: #B91C1C;
-  font-size: 0.85rem;
-  margin-bottom: 1.25rem;
+  border-radius: 12px;
+  background: var(--kb-red-bg);
+  border: 1px solid var(--kb-red-border);
+  color: var(--kb-red-text);
+  font-size: 13.5px;
+  margin-bottom: 18px;
 }
 
 .error-icon {
@@ -427,23 +683,22 @@ function handleResetPassword() {
   flex-shrink: 0;
 }
 
-/* Form Styles */
 .auth-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 20px;
 }
 
 .form-field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
 }
 
 .field-label {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #111827;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kb-text-primary);
 }
 
 .input-container {
@@ -451,59 +706,47 @@ function handleResetPassword() {
   display: flex;
   align-items: center;
   width: 100%;
-  background: #FFFFFF !important;
-  border: 1.5px solid #E5E7EB;
+  height: 46px;
+  background: rgba(255, 255, 255, 0.80);
+  border: 1px solid #dce4f0;
   border-radius: 12px;
-  transition: all 0.15s ease;
-  overflow: hidden;
+  padding: 0 14px;
+  gap: 10px;
+  transition: all 0.18s ease;
+}
+
+.login-page.is-dark .input-container {
+  background: rgba(17, 26, 46, 0.95);
+  border-color: #22304d;
 }
 
 .input-container.is-focused {
-  border-color: #111827 !important;
+  border-color: #1d4ed8;
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
+}
+
+.input-prefix-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--kb-text-secondary);
+  flex-shrink: 0;
 }
 
 .field-input {
-  width: 100%;
-  height: 48px;
-  background: #FFFFFF !important;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  background: transparent !important;
   border: none !important;
-  border-radius: 0 !important;
-  padding: 0 42px 0 16px !important;
-  font-size: 0.95rem !important;
-  color: #111827 !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+  color: var(--kb-text-primary) !important;
   outline: none !important;
   font-family: inherit;
-  box-sizing: border-box;
-}
-
-.field-input:-webkit-autofill,
-.field-input:-webkit-autofill:hover, 
-.field-input:-webkit-autofill:focus {
-  -webkit-text-fill-color: #111827 !important;
-  -webkit-box-shadow: 0 0 0px 1000px #FFFFFF inset !important;
-  box-shadow: 0 0 0px 1000px #FFFFFF inset !important;
-  transition: background-color 5000s ease-in-out 0s;
 }
 
 .field-input::placeholder {
-  color: #9CA3AF !important;
-  font-weight: 400 !important;
-}
-
-.input-affix {
-  position: absolute;
-  right: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #6B7280;
-  pointer-events: none;
-}
-
-.key-badge-icon {
-  width: 17px;
-  height: 17px;
-  color: #4B5563;
+  color: var(--kb-text-faint) !important;
 }
 
 .password-toggle-btn {
@@ -511,56 +754,93 @@ function handleResetPassword() {
   border: none;
   cursor: pointer;
   padding: 4px;
-  border-radius: 6px;
-  color: #6B7280;
-  pointer-events: auto;
+  border-radius: 8px;
+  color: var(--kb-text-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   transition: color 0.15s ease;
 }
 
 .password-toggle-btn:hover {
-  color: #111827;
+  color: var(--kb-text-primary);
 }
 
 .eye-icon {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
 }
 
-/* Action Row */
-.form-action-row {
+.options-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 0.75rem;
-  gap: 1rem;
+  gap: 12px;
 }
 
-/* Solid Black Pill Button matching reference image */
+.remember-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--kb-text-primary);
+  user-select: none;
+}
+
+.remember-native-cb {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.custom-checkbox {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid var(--kb-border-input);
+  background: var(--kb-bg-input);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.custom-checkbox.checked {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
+.forgot-pwd-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--kb-nav-active-text);
+  text-decoration: none;
+}
+
+.forgot-pwd-link:hover {
+  text-decoration: underline;
+}
+
 .pill-signin-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: #000000;
-  color: #FFFFFF;
-  border: none;
+  width: 100%;
+  height: 48px;
   border-radius: 9999px;
-  padding: 10px 28px;
-  font-size: 0.92rem;
+  font-size: 15px;
   font-weight: 600;
+  font-family: inherit;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .pill-signin-btn:hover:not(:disabled) {
-  background: #262626;
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-}
-
-.pill-signin-btn:active:not(:disabled) {
-  transform: translateY(0);
 }
 
 .pill-signin-btn:disabled {
@@ -569,11 +849,11 @@ function handleResetPassword() {
 }
 
 .btn-spinner {
-  width: 14px;
-  height: 14px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--kb-blue-border);
   border-radius: 50%;
-  border-top-color: #FFFFFF;
+  border-top-color: currentColor;
   animation: spin 0.8s linear infinite;
 }
 
@@ -581,406 +861,95 @@ function handleResetPassword() {
   to { transform: rotate(360deg); }
 }
 
-/* Forgot Password Link */
-.forgot-pwd-link {
-  font-size: 0.88rem;
-  font-weight: 500;
-  color: #4B5563;
-  text-decoration: none;
-  transition: color 0.15s ease;
-}
-
-.forgot-pwd-link:hover {
-  color: #111827;
-  text-decoration: underline;
-}
-
-/* Footer prompt */
-.form-footer-row {
-  margin-top: 1.5rem;
-  font-size: 0.88rem;
-  color: #6B7280;
+.divider-row {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 12px;
+}
+
+.divider-line {
+  flex: 1;
+  height: 1px;
+  background: var(--kb-border-input);
+}
+
+.divider-text {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--kb-text-faint);
+}
+
+.access-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.footer-prompt {
+  color: var(--kb-text-secondary);
 }
 
 .signup-link {
-  color: #111827;
+  color: var(--kb-nav-active-text);
   font-weight: 600;
+  text-decoration: none;
+}
+
+.signup-link:hover {
   text-decoration: underline;
-  cursor: pointer;
-}
-
-.login-left-footer {
-  font-size: 0.75rem;
-  color: #9CA3AF;
-  letter-spacing: -0.2px;
-}
-
-/* ========================================= */
-/* RIGHT COLUMN: BLACK CARD DISPLAY          */
-/* ========================================= */
-.login-right-column {
-  flex: 1;
-  display: flex;
-  align-items: stretch;
-  justify-content: stretch;
-  padding: 20px 20px 20px 0;
-  box-sizing: border-box;
-}
-
-.black-display-card {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 44px;
-  background: #000000;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 30px 70px -15px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.12);
-  overflow: hidden;
-  isolation: isolate;
-  contain: paint;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 48px;
-  box-sizing: border-box;
-}
-
-/* Ambient glow accents inside the black card */
-.card-ambient-glow {
-  position: absolute;
-  top: -15%;
-  right: -10%;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.05) 0%, rgba(0, 0, 0, 0) 70%);
-  border-radius: 50%;
-  filter: blur(40px);
-  pointer-events: none;
-}
-
-.card-subtle-radial {
-  position: absolute;
-  bottom: -20%;
-  left: -10%;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.03) 0%, rgba(0, 0, 0, 0) 70%);
-  border-radius: 50%;
-  filter: blur(50px);
-  pointer-events: none;
-}
-
-.card-mesh-pattern {
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
-  background-size: 32px 32px;
-  opacity: 0.7;
-  pointer-events: none;
-}
-
-/* Centerpiece in Black Card */
-.card-centerpiece {
-  position: relative;
-  z-index: 2;
-  margin: auto 0;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  max-width: 480px;
-}
-
-.card-emblem-halo {
-  margin-bottom: 2rem;
-  padding: 4px;
-  border-radius: 24px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.02) 100%);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
-}
-
-.card-emblem-box {
-  width: 72px;
-  height: 72px;
-  background: #000000;
-  border-radius: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.emblem-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  filter: drop-shadow(0 2px 8px rgba(255, 255, 255, 0.2));
-}
-
-.card-typography {
-  margin-bottom: 2rem;
-}
-
-.card-eyebrow {
-  display: inline-block;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  color: #94A3B8;
-  margin-bottom: 0.5rem;
-}
-
-.card-title {
-  font-size: 2.25rem;
-  font-weight: 800;
-  letter-spacing: -0.5px;
-  color: #FFFFFF;
-  margin: 0 0 1rem 0;
-  line-height: 1.15;
-}
-
-.card-description {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: #94A3B8;
-  margin: 0;
-}
-
-/* Live Status Pill */
-.card-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #E2E8F0;
-  font-size: 0.78rem;
-  font-weight: 600;
-  backdrop-filter: blur(8px);
-}
-
-.live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #10B981;
-  box-shadow: 0 0 10px #10B981;
-  animation: pulse-dot 2s infinite ease-in-out;
-}
-
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.6; transform: scale(0.85); }
-}
-
-/* Bottom Bar Metrics */
-.card-bottom-bar {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-top: 1.5rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.metric-item {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.metric-label {
-  font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.8px;
-  color: #64748B;
-}
-
-.metric-val {
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #F8FAFC;
-}
-
-/* ========================================= */
-/* MODALS                                    */
-/* ========================================= */
-.modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(6px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 999;
-  padding: 16px;
-}
-
-.modal-card {
-  width: 100%;
-  max-width: 440px;
-  background: #111622;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
-  color: #FFFFFF;
-  box-sizing: border-box;
-}
-
-.modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1rem;
-}
-
-.modal-header h3 {
-  font-size: 1.15rem;
-  font-weight: 700;
-  margin: 0;
-  color: #FFFFFF;
-}
-
-.close-btn {
-  background: transparent;
-  border: none;
-  color: #94A3B8;
-  cursor: pointer;
-  padding: 4px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.15s ease;
-}
-
-.close-btn:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
-}
-
-.modal-close-icon {
-  width: 18px;
-  height: 18px;
 }
 
 .modal-instruction {
-  font-size: 0.86rem;
-  color: #94A3B8;
-  line-height: 1.5;
-  margin-bottom: 1.25rem;
+  font-size: 13.5px;
+  color: var(--kb-text-secondary);
+  line-height: 1.55;
+  margin-top: 0;
+  margin-bottom: 16px;
 }
 
 .modal-field {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin-bottom: 1.25rem;
 }
 
 .modal-field label {
-  font-size: 0.8rem;
+  font-size: 13px;
   font-weight: 600;
-  color: #E2E8F0;
-}
-
-.modal-input {
-  height: 42px;
-  background: #080B11;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 10px;
-  padding: 0 12px;
-  color: #FFFFFF;
-  font-size: 0.9rem;
-  outline: none;
-}
-
-.modal-input:focus {
-  border-color: #2563EB;
+  color: var(--kb-text-primary);
 }
 
 .modal-success-banner {
+  margin-top: 12px;
   padding: 10px 14px;
-  background: rgba(16, 185, 129, 0.15);
-  border: 1px solid rgba(16, 185, 129, 0.3);
-  color: #34D399;
+  background: var(--kb-green-bg);
+  border: 1px solid var(--kb-green-border);
+  color: var(--kb-green-text);
   border-radius: 10px;
-  font-size: 0.85rem;
-  margin-bottom: 1rem;
-}
-
-.modal-footer {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-}
-
-.btn-cancel {
-  padding: 8px 16px;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 8px;
-  color: #E2E8F0;
-  font-size: 0.85rem;
+  font-size: 13px;
   font-weight: 600;
-  cursor: pointer;
-}
-
-.btn-cancel:hover {
-  background: rgba(255, 255, 255, 0.05);
-}
-
-.btn-confirm {
-  padding: 8px 18px;
-  background: #2563EB;
-  border: none;
-  border-radius: 8px;
-  color: #FFFFFF;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-
-.btn-confirm:hover {
-  background: #1D4ED8;
-}
-
-.contact-box {
-  background: #080B11;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 14px;
-  margin-top: 0.5rem;
 }
 
 .contact-label {
-  font-size: 0.68rem;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.8px;
-  color: #64748B;
+  color: var(--kb-text-muted);
   margin-bottom: 4px;
 }
 
 .contact-name {
-  font-size: 0.92rem;
+  font-size: 14px;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--kb-text-primary);
 }
 
 .contact-email {
-  font-size: 0.82rem;
-  color: #94A3B8;
+  font-size: 13px;
+  color: var(--kb-text-secondary);
   margin-top: 2px;
 }
 
@@ -994,7 +963,6 @@ function handleResetPassword() {
   transform: scale(0.98);
 }
 
-/* Responsive adjustments */
 @media (max-width: 960px) {
   .login-page {
     position: relative;
@@ -1003,14 +971,20 @@ function handleResetPassword() {
     flex-direction: column;
     overflow-y: auto;
   }
-  .login-left-column {
-    flex: 1;
+  .brand-panel {
+    flex: none;
     min-width: 100%;
     max-width: 100%;
     padding: 32px 24px;
   }
-  .login-right-column {
+  .preview-card {
     display: none;
+  }
+  .form-panel {
+    padding: 88px 16px 32px;
+  }
+  .form-container {
+    padding: 28px 22px;
   }
 }
 </style>

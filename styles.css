@@ -356,15 +356,15 @@ input, select { font-family: inherit; }
 }
 
 .modal-card {
-    background: #FFFFFF !important;
-    color: #111827 !important;
+    background: #FFFFFF;
+    color: #111827;
     width: 100%;
     max-width: 540px;
     max-height: 90vh;
     overflow-y: auto;
     border-radius: 1rem;
-    border: 1px solid #CBD5E1 !important;
-    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
+    border: 1px solid #CBD5E1;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.05);
     padding: 1.75rem;
     position: relative;
     animation: modalPop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -381,16 +381,15 @@ input, select { font-family: inherit; }
     justify-content: space-between;
     padding-bottom: 1rem;
     margin-bottom: 1.25rem;
-    border-bottom: 1px solid #E2E8F0 !important;
+    border-bottom: 1px solid #E2E8F0;
 }
 
 .modal-header h2, 
 .modal-header h3, 
-.modal-header h4, 
-.modal-header span {
+.modal-header h4 {
     font-size: 1.15rem;
     font-weight: 800;
-    color: #0F172A !important;
+    color: #0F172A;
     letter-spacing: -0.3px;
     margin: 0;
 }
@@ -405,7 +404,7 @@ input, select { font-family: inherit; }
 .modal-card label {
     font-size: 0.85rem;
     font-weight: 600;
-    color: #334155 !important;
+    color: #334155;
     margin-bottom: 0.35rem;
     display: block;
 }
@@ -416,9 +415,9 @@ input, select { font-family: inherit; }
     width: 100%;
     padding: 0.75rem 1rem;
     border-radius: 0.5rem;
-    border: 1px solid #CBD5E1 !important;
-    background-color: #F8FAFC !important;
-    color: #0F172A !important;
+    border: 1px solid #CBD5E1;
+    background-color: #F8FAFC;
+    color: #0F172A;
     font-size: 0.9rem;
     font-family: inherit;
     outline: none;
@@ -428,9 +427,9 @@ input, select { font-family: inherit; }
 .modal-card input:focus, 
 .modal-card select:focus, 
 .modal-card textarea:focus {
-    border-color: #2563EB !important;
-    background-color: #FFFFFF !important;
-    box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15) !important;
+    border-color: #2563EB;
+    background-color: #FFFFFF;
+    box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.15);
 }
 
 .modal-footer {
@@ -440,7 +439,7 @@ input, select { font-family: inherit; }
     gap: 0.75rem;
     padding-top: 1.25rem;
     margin-top: 1.5rem;
-    border-top: 1px solid #E2E8F0 !important;
+    border-top: 1px solid #E2E8F0;
 }
 
 .receipt-card {
@@ -1085,10 +1084,6 @@ input:checked + .slider:before { transform: translateX(20px); }
 
 /* ── Print Receipt (Full A4 Paper Size) ──────── */
 @media print {
-    @page {
-        size: A4 portrait;
-        margin: 0mm !important;
-    }
     body * {
         visibility: hidden !important;
     }

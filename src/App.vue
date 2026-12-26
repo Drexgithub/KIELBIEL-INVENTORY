@@ -4,14 +4,15 @@
   </div>
 
   <div v-else class="og-app-layout">
-    <!-- Full-Height Left Sidebar -->
-    <Sidebar />
+    <!-- Full-Width Frosted Top Header -->
+    <Navbar @toggle-sidebar="mobileSidebarOpen = !mobileSidebarOpen" />
 
-    <!-- Main Workspace Area -->
+    <!-- App Body: Floating Sidebar + Main Workspace -->
     <div class="og-main-layout">
-      <Navbar />
+      <Sidebar :mobile-open="mobileSidebarOpen" @close-mobile="mobileSidebarOpen = false" />
 
-      <main class="og-viewport">
+      <main class="og-viewport" @click="mobileSidebarOpen = false">
+        <OfflineNotice />
         <router-view />
       </main>
     </div>
@@ -25,16 +26,18 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { store } from './store/inventoryStore.js'
 import Sidebar from './components/Sidebar.vue'
 import Navbar from './components/Navbar.vue'
 import ReceiptModal from './components/ReceiptModal.vue'
 import EditReceiptModal from './components/EditReceiptModal.vue'
+import OfflineNotice from './components/OfflineNotice.vue'
 
 const route = useRoute()
 const isLoginPage = computed(() => route.name === 'login')
+const mobileSidebarOpen = ref(false)
 
 onMounted(() => {
   if (store.darkMode) {

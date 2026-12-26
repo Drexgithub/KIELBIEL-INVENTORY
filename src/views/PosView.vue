@@ -3,19 +3,19 @@
     <!-- Header -->
     <div class="og-page-header">
       <div class="og-page-title-box">
-        <h1 class="og-page-title">POS</h1>
+        <h1 class="og-page-title">Create Receipt</h1>
         <p class="og-page-subtitle">Process customer sales, barcode order entries, checkout receipts, and instant invoices.</p>
       </div>
       <div class="og-header-actions">
         <div class="og-badge active" style="padding: 6px 14px; font-size: 0.8rem;">
           <User style="width: 14px; height: 14px;" />
-          <span>Cashier: {{ store.currentUser.name || 'Kiel Hedrix' }}</span>
+          <span>Cashier: {{ store.currentUser.name || ADMIN_NAME }}</span>
         </div>
       </div>
     </div>
 
     <!-- Main Grid Layout -->
-    <div style="display: grid; grid-template-columns: 1fr 380px; gap: 1.5rem; align-items: flex-start; width: 100%;">
+    <div class="kb-split kb-split-pos">
       
       <!-- LEFT SIDE: Order Items Card with Search Bar & Line Items Table -->
       <div class="card p-4" style="gap: 1.25rem;">
@@ -79,7 +79,7 @@
                   <strong style="color: var(--text-main);">{{ item.name }}</strong>
                   <div style="font-size: 0.75rem; color: var(--text-muted);">{{ item.sku }}</div>
                   <!-- Low Stock Alert Badge under cart item -->
-                  <span v-if="item.stock <= (item.min_stock || 10)" style="font-size: 0.7rem; font-weight: 700; color: #F87171; display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;">
+                  <span v-if="item.stock <= (item.min_stock || 10)" style="font-size: 0.7rem; font-weight: 700; color: var(--kb-red-text); display: inline-flex; align-items: center; gap: 4px; margin-top: 2px;">
                     <AlertTriangle style="width: 12px; height: 12px;" /> Low Stock: {{ item.stock }} left
                   </span>
                 </td>
@@ -203,7 +203,7 @@
         >
           <span v-if="isProcessing" class="btn-spinner" style="width: 18px; height: 18px; border-width: 2px;"></span>
           <CheckCircle v-else style="width: 20px; height: 20px;" />
-          <span>{{ isProcessing ? 'Completing Order...' : 'Complete Order & Print Receipt' }}</span>
+          <span>{{ isProcessing ? 'Completing Order...' : 'Complete Order' }}</span>
         </button>
 
         <button class="btn btn-outline w-100" @click="resetPos" :disabled="isProcessing">
@@ -231,7 +231,7 @@
         
         <!-- Warning Icon -->
         <div style="width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;"
-             :style="{ background: warningType === 'out' ? 'rgba(239, 68, 68, 0.15)' : 'rgba(245, 158, 11, 0.15)', color: warningType === 'out' ? '#F87171' : '#FBBF24' }">
+             :style="{ background: warningType === 'out' ? 'var(--kb-red-bg)' : 'var(--kb-amber-bg)', color: warningType === 'out' ? 'var(--kb-red-text)' : 'var(--kb-amber-text)' }">
           <XCircle v-if="warningType === 'out'" style="width: 36px; height: 36px;" />
           <AlertTriangle v-else style="width: 36px; height: 36px;" />
         </div>
@@ -244,11 +244,11 @@
         <p style="font-size: 0.95rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1.5rem;">
           <template v-if="warningType === 'out'">
             <strong>"{{ warningProduct?.name }}"</strong> is completely 
-            <span style="color: #F87171; font-weight: 700;">OUT OF STOCK (0 units)</span>! Cannot add to order cart.
+            <span style="color: var(--kb-red-text); font-weight: 700;">OUT OF STOCK (0 units)</span>! Cannot add to order cart.
           </template>
           <template v-else>
             <strong>"{{ warningProduct?.name }}"</strong> is running low on stock! 
-            Only <span style="color: #FBBF24; font-weight: 800; font-size: 1.1rem;">{{ warningProduct?.quantity }} units</span> remaining in inventory (Threshold: {{ warningProduct?.min_stock || 10 }} units).
+            Only <span style="color: var(--kb-amber-text); font-weight: 800; font-size: 1.1rem;">{{ warningProduct?.quantity }} units</span> remaining in inventory (Threshold: {{ warningProduct?.min_stock || 10 }} units).
           </template>
         </p>
 
@@ -259,7 +259,7 @@
             <div style="font-size: 0.75rem; color: var(--text-muted);">SKU: {{ warningProduct?.sku }}</div>
           </div>
           <div style="text-align: right;">
-            <div style="font-size: 0.85rem; font-weight: 700;" :style="{ color: warningType === 'out' ? '#F87171' : '#FBBF24' }">
+            <div style="font-size: 0.85rem; font-weight: 700;" :style="{ color: warningType === 'out' ? 'var(--kb-red-text)' : 'var(--kb-amber-text)' }">
               {{ warningProduct?.quantity }} remaining
             </div>
             <div style="font-size: 0.75rem; color: var(--text-muted);">₱{{ Number(warningProduct?.price || 0).toFixed(2) }}</div>
@@ -284,7 +284,7 @@
 
 <script setup>
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
-import { store } from '../store/inventoryStore.js'
+import { store, ADMIN_NAME } from '../store/inventoryStore.js'
 import { User, Search, ShoppingCart, Trash2, CheckCircle, AlertTriangle, XCircle, ChevronDown, ArrowRight } from 'lucide-vue-next'
 
 // Checkout state
@@ -397,15 +397,6 @@ function addItemToCart(prod) {
     warningProduct.value = prod
     warningType.value = 'out'
     showLowStockModal.value = true
-
-    // Add alert notification
-    store.notifications.unshift({
-      id: Date.now(),
-      title: '❌ Out of Stock Alert',
-      desc: `Cannot select ${prod.name} (${prod.sku}) — Stock is 0!`,
-      time: 'Just now',
-      unread: true
-    })
     return
   }
 
@@ -414,15 +405,6 @@ function addItemToCart(prod) {
     warningProduct.value = prod
     warningType.value = 'low'
     showLowStockModal.value = true
-
-    // Add warning notification
-    store.notifications.unshift({
-      id: Date.now(),
-      title: '⚠️ Low Stock Warning',
-      desc: `${prod.name} (${prod.sku}) is low on stock! Only ${currentStock} remaining.`,
-      time: 'Just now',
-      unread: true
-    })
   }
 
   // Add to cart
@@ -496,7 +478,7 @@ async function processCheckout() {
       receipt_no: receiptNo,
       invoice_no: invoiceNo,
       customer_name: customerName.value.trim() || 'Walk-in Customer',
-      cashier_name: store.currentUser.name || 'Admin User',
+      cashier_name: store.currentUser.name || ADMIN_NAME,
       payment_method: paymentMethod.value || 'Cash',
       subtotal: subtotal.value,
       discount: discountAmount.value,
@@ -512,6 +494,8 @@ async function processCheckout() {
       }))
     }
 
+    await store.addReceipt(newReceipt)
+
     // Update customer totals if matched in store.customers
     const selectedCust = store.customers.find(c => c.name === customerName.value)
     if (selectedCust) {
@@ -519,7 +503,6 @@ async function processCheckout() {
       selectedCust.totalOrders = (Number(selectedCust.totalOrders) || 0) + 1
     }
 
-    await store.addReceipt(newReceipt)
     lastCompletedReceipt.value = newReceipt.receipt_no
 
     // Add alert notification
@@ -556,33 +539,17 @@ function resetPos() {
 <style scoped>
 .pos-checkout-btn {
   height: 48px;
-  font-size: 1rem;
-  font-weight: 700;
-  border-radius: var(--radius-md);
-  background-color: var(--primary);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: none;
-  cursor: pointer;
-  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 15px;
 }
 
 .pos-checkout-btn:hover:not(:disabled) {
-  background-color: #047857 !important;
-  background-image: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
-  box-shadow: 0 8px 24px rgba(16, 185, 129, 0.45);
-  transform: translateY(-2px);
-  color: #ffffff !important;
+  transform: translateY(-1px);
 }
 
 .pos-checkout-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
   transform: none;
-  box-shadow: none;
 }
 
 .customer-item {

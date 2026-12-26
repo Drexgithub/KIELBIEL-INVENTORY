@@ -9,8 +9,7 @@
       </div>
       <div class="og-header-actions">
         <button class="btn btn-primary" @click="openAddModal">
-          <UserPlus style="width: 15px; height: 15px;" />
-          <span>+ Add new client</span>
+          <span>Add new client</span>
         </button>
       </div>
     </div>
@@ -20,7 +19,6 @@
       <!-- Total Clients -->
       <div class="og-stat-card">
         <div class="og-stat-header">
-          <Users class="og-stat-header-icon" />
           <span>Total clients</span>
         </div>
         <div class="og-stat-value">
@@ -36,7 +34,6 @@
       <!-- VIP Members -->
       <div class="og-stat-card">
         <div class="og-stat-header">
-          <Crown class="og-stat-header-icon" />
           <span>VIP Members</span>
         </div>
         <div class="og-stat-value">
@@ -52,7 +49,6 @@
       <!-- Wholesale Clients -->
       <div class="og-stat-card">
         <div class="og-stat-header">
-          <Building2 class="og-stat-header-icon" />
           <span>Wholesale clients</span>
         </div>
         <div class="og-stat-value">
@@ -68,10 +64,9 @@
       <!-- Selected Month Sales -->
       <div class="og-stat-card">
         <div class="og-stat-header">
-          <Calendar class="og-stat-header-icon" />
           <span>Selected month sales</span>
         </div>
-        <div class="og-stat-value" style="color: #3B82F6;">
+        <div class="og-stat-value" style="color: var(--kb-nav-active-text);">
           ₱{{ totalSalesInSelectedMonth.toLocaleString('en-US', { minimumFractionDigits: 0 }) }}
         </div>
         <div class="og-stat-trend positive">
@@ -83,14 +78,14 @@
     </section>
 
     <!-- 3. CLIENTS DIRECTORY CARD -->
-    <div class="og-card">
+    <div class="og-card kb-scroll-anchor">
       
       <!-- Top Filter Row (Screen 5 Filter Bar) -->
       <div class="og-filter-row">
         <!-- Category & Date Filters -->
         <div class="og-filter-group">
           <select v-model="selectedCategory" class="og-pill-select">
-            <option value="All">All categories ▾</option>
+            <option value="All">All categories</option>
             <option value="Retail">Retail</option>
             <option value="Regular">Regular</option>
             <option value="VIP">VIP</option>
@@ -177,14 +172,14 @@
             </tr>
           </thead>
           <tbody>
-            <tr v-for="c in filteredCustomers" :key="c.id">
+            <tr v-for="c in pagedCustomers" :key="c.id">
               <td>
                 <div style="display: flex; align-items: center; gap: 10px;">
-                  <div style="width: 32px; height: 32px; border-radius: 50%; background: #1E273A; border: 1px solid var(--og-border-card); display: flex; align-items: center; justify-content: center; font-weight: 700; color: #3B82F6; font-size: 0.85rem;">
+                  <div style="width: 32px; height: 32px; border-radius: 50%; background: var(--kb-primary-soft); border: 1px solid var(--og-border-card); display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--kb-nav-active-text); font-size: 0.85rem;">
                     {{ c.name.charAt(0).toUpperCase() }}
                   </div>
                   <div>
-                    <strong style="color: #FFFFFF; font-size: 0.88rem; display: block;">{{ c.name }}</strong>
+                    <strong style="color: var(--kb-text-primary); font-size: 0.88rem; display: block;">{{ c.name }}</strong>
                     <span style="font-size: 0.72rem; color: var(--og-text-muted);">CUST-{{ String(c.id).padStart(4, '0') }}</span>
                   </div>
                 </div>
@@ -200,11 +195,11 @@
                 {{ c.address || 'Store Direct' }}
               </td>
               <td style="text-align: right;">
-                <div style="font-weight: 700; color: #10B981; font-size: 0.9rem;">
+                <div style="font-weight: 700; color: var(--kb-green-text); font-size: 0.9rem;">
                   ₱{{ getCustomerSpent(c.name).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
                 </div>
               </td>
-              <td style="text-align: center; font-weight: 600; color: #FFFFFF;">
+              <td style="text-align: center; font-weight: 600; color: var(--kb-text-primary);">
                 {{ getCustomerOrders(c.name) }}
               </td>
               <td>
@@ -221,7 +216,7 @@
                   <button class="icon-btn" style="width: 28px; height: 28px;" title="Edit Client" @click="openEditModal(c)">
                     <Edit3 style="width: 13px; height: 13px;" />
                   </button>
-                  <button class="icon-btn text-danger" style="width: 28px; height: 28px;" title="Delete Client" @click="deleteCustomer(c)">
+                  <button v-if="store.isAdmin" class="icon-btn text-danger" style="width: 28px; height: 28px;" title="Delete Client" @click="deleteCustomer(c)">
                     <Trash2 style="width: 13px; height: 13px;" />
                   </button>
                 </div>
@@ -237,16 +232,7 @@
       </div>
 
       <!-- Pagination Footer -->
-      <div class="og-pagination-bar">
-        <span>Showing {{ filteredCustomers.length }} of {{ store.customers.length }} row(s)</span>
-        <div class="og-pagination-controls">
-          <button class="og-page-btn">&lt; Previous</button>
-          <button class="og-page-btn active">1</button>
-          <button class="og-page-btn">2</button>
-          <button class="og-page-btn">3</button>
-          <button class="og-page-btn">Next &gt;</button>
-        </div>
-      </div>
+      <PaginationBar v-model:page="page" :total="filteredCustomers.length" label="Client pages" />
     </div>
 
     <!-- Add / Edit Client Modal -->
@@ -285,7 +271,7 @@
 
           <div class="modal-footer" style="padding: 1rem 0 0 0; border-top: 1px solid var(--og-border-subtle); display: flex; justify-content: flex-end; gap: 8px;">
             <button type="button" class="btn-dark" @click="showModal = false">Cancel</button>
-            <button type="submit" class="btn btn-primary">
+            <button type="submit" class="btn btn-primary" :disabled="isSaving">
               {{ isEditing ? 'Update Client' : 'Save Client' }}
             </button>
           </div>
@@ -300,7 +286,7 @@
           <div>
             <h3>Monthly Spending Breakdown</h3>
             <p style="font-size: 0.8rem; color: var(--og-text-secondary); margin: 3px 0 0 0;">
-              Client: <strong style="color: #FFFFFF;">{{ selectedCustomerForBreakdown?.name }}</strong>
+              Client: <strong style="color: var(--kb-text-primary);">{{ selectedCustomerForBreakdown?.name }}</strong>
             </p>
           </div>
           <button class="icon-btn" @click="showBreakdownModal = false">✕</button>
@@ -317,9 +303,9 @@
               </thead>
               <tbody>
                 <tr v-for="item in monthlyBreakdownList" :key="item.monthKey">
-                  <td style="font-weight: 600; color: #FFFFFF;">{{ item.monthLabel }}</td>
+                  <td style="font-weight: 600; color: var(--kb-text-primary);">{{ item.monthLabel }}</td>
                   <td style="text-align: center;">{{ item.ordersCount }} order(s)</td>
-                  <td style="text-align: right; font-weight: 700; color: #10B981;">
+                  <td style="text-align: right; font-weight: 700; color: var(--kb-green-text);">
                     ₱{{ item.totalSpent.toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
                   </td>
                 </tr>
@@ -342,21 +328,18 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { store } from '../store/inventoryStore.js'
-import { 
-  Users, 
-  UserPlus, 
-  Search, 
-  Crown, 
-  Building2, 
-  Calendar, 
-  Phone, 
-  BarChart2, 
-  Edit3, 
-  Trash2, 
-  ArrowUpRight, 
-  ArrowDownRight 
+import { usePagination } from '../composables/usePagination.js'
+import PaginationBar from '../components/PaginationBar.vue'
+import {
+  Search,
+  Phone,
+  BarChart2,
+  Edit3,
+  Trash2,
+  ArrowUpRight,
+  ArrowDownRight
 } from 'lucide-vue-next'
 
 const selectedMonth = ref('2026-08')
@@ -365,6 +348,8 @@ const selectedCategory = ref('All')
 
 const showModal = ref(false)
 const isEditing = ref(false)
+const isSaving = ref(false)
+let customerBeingEdited = null
 
 const showBreakdownModal = ref(false)
 const selectedCustomerForBreakdown = ref(null)
@@ -456,6 +441,12 @@ const filteredCustomers = computed(() => {
   })
 })
 
+const { page, pagedItems: pagedCustomers } = usePagination(filteredCustomers, [searchQuery, selectedCategory])
+
+onMounted(async () => {
+  await store.loadAllFromSupabase()
+})
+
 function openAddModal() {
   isEditing.value = false
   form.value = { id: null, name: '', phone: '', category: 'Retail', address: '' }
@@ -464,27 +455,35 @@ function openAddModal() {
 
 function openEditModal(c) {
   isEditing.value = true
+  customerBeingEdited = { id: c.id, name: c.name }
   form.value = { ...c }
   showModal.value = true
 }
 
-function saveCustomer() {
-  if (!form.value.name.trim()) return
-  if (isEditing.value) {
-    const idx = store.customers.findIndex(c => c.id === form.value.id)
-    if (idx !== -1) {
-      store.customers[idx] = { ...form.value }
+async function saveCustomer() {
+  if (isSaving.value || !form.value.name.trim()) return
+  isSaving.value = true
+  try {
+    if (isEditing.value) {
+      await store.updateCustomer(customerBeingEdited, form.value)
+    } else {
+      await store.addCustomer(form.value)
     }
-  } else {
-    const newId = store.customers.length ? Math.max(...store.customers.map(c => c.id)) + 1 : 1
-    store.customers.push({ ...form.value, id: newId })
+    showModal.value = false
+  } catch (err) {
+    alert(`❌ Failed to save client to database:\n${err.message || err}`)
+  } finally {
+    isSaving.value = false
   }
-  showModal.value = false
 }
 
-function deleteCustomer(c) {
-  if (confirm(`Delete customer ${c.name}?`)) {
-    store.customers = store.customers.filter(cust => cust.id !== c.id)
+async function deleteCustomer(c) {
+  if (!store.isAdmin) return
+  if (!confirm(`Delete customer ${c.name}?\nThis permanently removes them from the database. Their receipts are kept.`)) return
+  try {
+    await store.deleteCustomer(c)
+  } catch (err) {
+    alert(`❌ Failed to delete client:\n${err.message || err}`)
   }
 }
 

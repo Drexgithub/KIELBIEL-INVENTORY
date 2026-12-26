@@ -4,28 +4,28 @@
       <div class="modal-card edit-receipt-modal" style="max-width: 860px; width: 95%; max-height: 92vh; display: flex; flex-direction: column;">
         
         <!-- MODAL HEADER -->
-        <div class="modal-header" style="border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 1rem;">
+        <div class="modal-header" style="border-bottom: 1px solid var(--kb-border-subtle); padding-bottom: 1rem;">
           <div style="display: flex; align-items: center; gap: 0.75rem;">
             <div class="header-icon-box">
-              <Edit3 style="width: 20px; height: 20px; color: #3B82F6;" />
+              <Edit3 style="width: 20px; height: 20px; color: var(--kb-nav-active-text);" />
             </div>
             <div>
-              <h3 style="color: #FFFFFF; font-size: 1.2rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
+              <h3 style="color: var(--kb-text-primary); font-size: 1.2rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 0.5rem;">
                 <span>Edit Receipt</span>
                 <span class="receipt-pill-no">{{ form.receipt_no }}</span>
               </h3>
-              <p style="color: var(--og-text-secondary, #94A3B8); font-size: 0.8rem; margin: 0.2rem 0 0 0;">
+              <p style="color: var(--og-text-secondary, var(--kb-text-secondary)); font-size: 0.8rem; margin: 0.2rem 0 0 0;">
                 Ref: {{ form.invoice_no }} • Modify line items, customer details, or payment status
               </p>
             </div>
           </div>
-          <button type="button" class="icon-btn" @click="handleCancel" title="Close" style="color: #94A3B8;">
+          <button type="button" class="icon-btn" @click="handleCancel" title="Close" style="color: var(--kb-text-secondary);">
             <X style="width: 18px; height: 18px;" />
           </button>
         </div>
 
         <!-- MODAL SCROLLABLE BODY -->
-        <div class="modal-body" style="overflow-y: auto; padding: 1.25rem 0; flex: 1; display: flex; flex-direction: column; gap: 1.25rem;">
+        <div class="modal-body" style="overflow-y: auto; padding: 1.25rem 1.5rem; flex: 1; display: flex; flex-direction: column; gap: 1.25rem;">
           
           <!-- ERROR / ALERT BANNER -->
           <div v-if="errorMessage" class="edit-error-banner">
@@ -94,8 +94,8 @@
           <div class="edit-items-section">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.75rem;">
               <div style="display: flex; align-items: center; gap: 0.5rem;">
-                <Package style="width: 16px; height: 16px; color: #10B981;" />
-                <h4 style="color: #FFFFFF; font-size: 0.95rem; font-weight: 700; margin: 0;">Products in this Receipt</h4>
+                <Package style="width: 16px; height: 16px; color: var(--kb-green-text);" />
+                <h4 style="color: var(--kb-text-primary); font-size: 0.95rem; font-weight: 700; margin: 0;">Products in this Receipt</h4>
                 <span class="count-badge">{{ formItems.length }} item(s)</span>
               </div>
               
@@ -166,7 +166,7 @@
                           <div class="item-right">
                             <span class="item-price-tag">₱{{ Number(p.price).toFixed(2) }}</span>
                             <button type="button" class="quick-add-btn" title="Add to receipt">
-                              <Plus style="width: 13px; height: 13px;" />
+                              Add
                             </button>
                           </div>
                         </div>
@@ -189,16 +189,16 @@
                   title="Add blank custom line item" 
                   style="height: 36px; padding: 0 12px; font-size: 0.78rem; white-space: nowrap; flex-shrink: 0;"
                 >
-                  + Custom
+                  Custom
                 </button>
               </div>
             </div>
 
             <!-- ITEMS TABLE -->
-            <div class="table-responsive" style="border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 8px; background: rgba(0, 0, 0, 0.2);">
+            <div class="table-responsive" style="border: 1px solid var(--kb-border-subtle); border-radius: 8px; background: var(--kb-bg-input-muted);">
               <table class="table" style="margin: 0; font-size: 0.84rem;">
                 <thead>
-                  <tr style="background: rgba(255, 255, 255, 0.02);">
+                  <tr style="background: var(--kb-bg-input-muted);">
                     <th style="width: 44%;">Product / Item Description</th>
                     <th style="width: 18%; text-align: right;">Unit Price (₱)</th>
                     <th style="width: 18%; text-align: center;">Quantity</th>
@@ -252,7 +252,7 @@
                     </td>
 
                     <!-- Line Total -->
-                    <td style="text-align: right; font-weight: 700; color: #FFFFFF;">
+                    <td style="text-align: right; font-weight: 700; color: var(--kb-text-primary);">
                       ₱{{ Number((item.unit_price || 0) * (item.quantity || 1)).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
                     </td>
 
@@ -272,7 +272,7 @@
 
                   <!-- Empty state -->
                   <tr v-if="!formItems.length">
-                    <td colspan="5" style="text-align: center; padding: 2.5rem 1rem; color: #94A3B8;">
+                    <td colspan="5" style="text-align: center; padding: 2.5rem 1rem; color: var(--kb-text-secondary);">
                       <div style="display: flex; flex-direction: column; align-items: center; gap: 0.5rem;">
                         <Package style="width: 28px; height: 28px; opacity: 0.5;" />
                         <span>No products in this receipt. Search and select a product above to add items.</span>
@@ -288,10 +288,10 @@
           <!-- REAL-TIME STOCK DELTA SUMMARY BANNER -->
           <div class="stock-sync-banner">
             <div style="display: flex; align-items: flex-start; gap: 0.6rem;">
-              <RefreshCw style="width: 16px; height: 16px; color: #3B82F6; margin-top: 2px; flex-shrink: 0;" />
+              <RefreshCw style="width: 16px; height: 16px; color: var(--kb-nav-active-text); margin-top: 2px; flex-shrink: 0;" />
               <div style="font-size: 0.8rem; line-height: 1.45;">
-                <strong style="color: #60A5FA;">Automatic Inventory Stock Sync:</strong>
-                <span style="color: #CBD5E1;"> Saving changes will automatically return stock to inventory for decreased quantities/removed items, and deduct stock for increased quantities/new items.</span>
+                <strong style="color: var(--kb-nav-active-text);">Automatic Inventory Stock Sync:</strong>
+                <span style="color: var(--kb-text-secondary);"> Saving changes will automatically return stock to inventory for decreased quantities/removed items, and deduct stock for increased quantities/new items.</span>
                 <div v-if="stockDeltas.length > 0" class="deltas-list">
                   <span v-for="(d, i) in stockDeltas" :key="i" class="delta-tag" :class="d.delta > 0 ? 'delta-return' : 'delta-deduct'">
                     {{ d.name }}: {{ d.delta > 0 ? `+${d.delta} returning to stock` : `${d.delta} deducting from stock` }}
@@ -333,7 +333,7 @@
             </div>
 
             <div class="totals-col highlight-col">
-              <label class="form-label" style="color: #10B981;">New Grand Total</label>
+              <label class="form-label" style="color: var(--kb-green-text);">New Grand Total</label>
               <div class="grand-total-display">
                 ₱{{ Number(computedGrandTotal).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
               </div>
@@ -343,7 +343,7 @@
         </div>
 
         <!-- MODAL FOOTER ACTIONS -->
-        <div class="modal-footer" style="padding-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.08); display: flex; justify-content: flex-end; gap: 0.75rem;">
+        <div class="modal-footer" style="padding-top: 1rem; border-top: 1px solid var(--kb-border-subtle); display: flex; justify-content: flex-end; gap: 0.75rem;">
           <button 
             type="button" 
             class="btn btn-outline" 
@@ -374,14 +374,13 @@
 <script setup>
 import { ref, reactive, computed, watch, onMounted, onUnmounted } from 'vue'
 import { store } from '../store/inventoryStore.js'
-import { 
-  Edit3, 
-  X, 
-  Trash2, 
-  Plus, 
-  Package, 
-  RefreshCw, 
-  Save, 
+import {
+  Edit3,
+  X,
+  Trash2,
+  Package,
+  RefreshCw,
+  Save,
   AlertCircle,
   Search,
   ChevronDown
@@ -651,17 +650,16 @@ async function handleSave() {
 
 <style scoped>
 .edit-receipt-modal {
-  background: #0D131F !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.9) !important;
-  border-radius: 12px;
+  background: var(--kb-bg-modal) !important;
+  border: 1px solid var(--kb-border-subtle) !important;
+  box-shadow: var(--kb-modal-shadow), var(--kb-glass-edge) !important;
 }
 
 .header-icon-box {
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: rgba(59, 130, 246, 0.15);
+  background: var(--kb-primary-soft);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -670,19 +668,19 @@ async function handleSave() {
 .receipt-pill-no {
   font-family: monospace;
   font-size: 0.88rem;
-  background: rgba(59, 130, 246, 0.15);
-  color: #60A5FA;
+  background: var(--kb-primary-soft);
+  color: var(--kb-nav-active-text);
   padding: 2px 8px;
   border-radius: 6px;
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  border: 1px solid var(--kb-blue-border);
 }
 
 .receipt-edit-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--kb-bg-input-muted);
+  border: 1px solid var(--kb-border-subtle);
   padding: 1rem;
   border-radius: 8px;
 }
@@ -702,15 +700,15 @@ async function handleSave() {
 .form-label {
   font-size: 0.76rem;
   font-weight: 600;
-  color: #94A3B8;
+  color: var(--kb-text-secondary);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .count-badge {
   font-size: 0.72rem;
-  background: rgba(16, 185, 129, 0.15);
-  color: #10B981;
+  background: var(--kb-green-bg);
+  color: var(--kb-green-text);
   padding: 2px 7px;
   border-radius: 999px;
   font-weight: 600;
@@ -726,16 +724,16 @@ async function handleSave() {
   display: flex;
   align-items: center;
   position: relative;
-  background: #0A0F1A;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: var(--kb-bg-input);
+  border: 1px solid var(--kb-border-subtle);
   border-radius: 8px;
   transition: all 0.2s ease;
 }
 
 .search-input-wrap:focus-within {
-  border-color: #3B82F6;
+  border-color: var(--kb-primary);
   box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
-  background: #0E1626;
+  background: var(--kb-bg-input);
 }
 
 .search-box-icon {
@@ -743,7 +741,7 @@ async function handleSave() {
   left: 10px;
   width: 14px;
   height: 14px;
-  color: #64748B;
+  color: var(--kb-text-secondary);
   pointer-events: none;
 }
 
@@ -755,11 +753,11 @@ async function handleSave() {
   box-shadow: none !important;
   padding: 0 54px 0 32px !important;
   font-size: 0.82rem !important;
-  color: #FFFFFF !important;
+  color: var(--kb-text-primary) !important;
 }
 
 .product-combobox-input::placeholder {
-  color: #64748B;
+  color: var(--kb-text-secondary);
 }
 
 .clear-search-btn {
@@ -767,7 +765,7 @@ async function handleSave() {
   right: 28px;
   background: none;
   border: none;
-  color: #64748B;
+  color: var(--kb-text-secondary);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -777,8 +775,8 @@ async function handleSave() {
 }
 
 .clear-search-btn:hover {
-  color: #FFFFFF;
-  background: rgba(255, 255, 255, 0.08);
+  color: var(--kb-text-primary);
+  background: var(--kb-bg-input-muted);
 }
 
 .dropdown-toggle-btn {
@@ -786,7 +784,7 @@ async function handleSave() {
   right: 6px;
   background: none;
   border: none;
-  color: #64748B;
+  color: var(--kb-text-secondary);
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -796,8 +794,8 @@ async function handleSave() {
 }
 
 .dropdown-toggle-btn:hover {
-  color: #3B82F6;
-  background: rgba(59, 130, 246, 0.1);
+  color: var(--kb-nav-active-text);
+  background: var(--kb-primary-soft);
 }
 
 .product-dropdown-card {
@@ -806,10 +804,10 @@ async function handleSave() {
   left: 0;
   right: 0;
   z-index: 1050;
-  background: #0F172A;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: var(--kb-surface-elevated);
+  border: 1px solid var(--kb-border-subtle);
   border-radius: 8px;
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.75);
+  box-shadow: var(--kb-modal-shadow);
   overflow: hidden;
 }
 
@@ -818,15 +816,15 @@ async function handleSave() {
   justify-content: space-between;
   align-items: center;
   padding: 6px 12px;
-  background: rgba(0, 0, 0, 0.35);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: var(--kb-bg-input-muted);
+  border-bottom: 1px solid var(--kb-border-subtle);
   font-size: 0.72rem;
-  color: #94A3B8;
+  color: var(--kb-text-secondary);
   font-weight: 600;
 }
 
 .matching-for {
-  color: #60A5FA;
+  color: var(--kb-nav-active-text);
   font-weight: 500;
 }
 
@@ -840,7 +838,7 @@ async function handleSave() {
   justify-content: space-between;
   align-items: center;
   padding: 8px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid var(--kb-border-subtle);
   cursor: pointer;
   transition: background 0.15s ease;
 }
@@ -850,7 +848,7 @@ async function handleSave() {
 }
 
 .product-dropdown-item:hover {
-  background: rgba(59, 130, 246, 0.15);
+  background: var(--kb-primary-soft);
 }
 
 .item-left {
@@ -862,7 +860,7 @@ async function handleSave() {
 
 .item-product-name {
   font-size: 0.84rem;
-  color: #FFFFFF;
+  color: var(--kb-text-primary);
   line-height: 1.25;
 }
 
@@ -876,16 +874,16 @@ async function handleSave() {
 .sku-tag {
   font-family: monospace;
   font-size: 0.68rem;
-  background: rgba(255, 255, 255, 0.08);
-  color: #94A3B8;
+  background: var(--kb-bg-input-muted);
+  color: var(--kb-text-secondary);
   padding: 1px 5px;
   border-radius: 4px;
 }
 
 .cat-tag {
   font-size: 0.68rem;
-  background: rgba(59, 130, 246, 0.12);
-  color: #60A5FA;
+  background: var(--kb-primary-soft);
+  color: var(--kb-nav-active-text);
   padding: 1px 5px;
   border-radius: 4px;
 }
@@ -898,18 +896,18 @@ async function handleSave() {
 }
 
 .stock-ok {
-  background: rgba(16, 185, 129, 0.15);
-  color: #10B981;
+  background: var(--kb-green-bg);
+  color: var(--kb-green-text);
 }
 
 .stock-low {
-  background: rgba(245, 158, 11, 0.15);
-  color: #F59E0B;
+  background: var(--kb-amber-bg);
+  color: var(--kb-amber-text);
 }
 
 .stock-out {
-  background: rgba(239, 68, 68, 0.15);
-  color: #EF4444;
+  background: var(--kb-red-bg);
+  color: var(--kb-red-text);
 }
 
 .item-right {
@@ -921,16 +919,15 @@ async function handleSave() {
 .item-price-tag {
   font-size: 0.88rem;
   font-weight: 700;
-  color: #10B981;
+  color: var(--kb-green-text);
 }
 
 .quick-add-btn {
-  width: 24px;
   height: 24px;
-  border-radius: 6px;
-  background: #2563EB;
-  border: none;
-  color: #FFFFFF;
+  padding: 0 10px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -938,7 +935,6 @@ async function handleSave() {
 }
 
 .product-dropdown-item:hover .quick-add-btn {
-  background: #3B82F6;
   transform: scale(1.08);
 }
 
@@ -949,7 +945,7 @@ async function handleSave() {
   justify-content: center;
   padding: 1.5rem 1rem;
   font-size: 0.8rem;
-  color: #64748B;
+  color: var(--kb-text-secondary);
   text-align: center;
 }
 
@@ -958,46 +954,39 @@ async function handleSave() {
   height: 32px !important;
   font-size: 0.82rem !important;
   padding: 4px 8px !important;
-  background: rgba(15, 23, 42, 0.8) !important;
-  border-color: rgba(255, 255, 255, 0.1) !important;
+  background: var(--kb-bg-input) !important;
+  border-color: var(--kb-border-subtle) !important;
 }
 
 .table-inline-input:focus {
-  border-color: #3B82F6 !important;
-  background: #0F172A !important;
+  border-color: var(--kb-primary) !important;
+  background: var(--kb-surface-elevated) !important;
 }
 
 .stock-pill-indicator {
   font-size: 0.7rem;
-  color: #64748B;
+  color: var(--kb-text-secondary);
   margin-top: 3px;
 }
 
 .qty-stepper-wrap {
   display: inline-flex;
   align-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid var(--kb-border-subtle);
   border-radius: 6px;
   overflow: hidden;
-  background: #0A0F1A;
+  background: var(--kb-bg-input);
 }
 
 .qty-btn {
   width: 28px;
   height: 30px;
-  background: rgba(255, 255, 255, 0.05);
-  border: none;
-  color: #FFFFFF;
   font-weight: 700;
   font-size: 0.88rem;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: background 0.15s;
-}
-
-.qty-btn:hover:not(:disabled) {
-  background: rgba(59, 130, 246, 0.3);
 }
 
 .qty-btn:disabled {
@@ -1014,12 +1003,12 @@ async function handleSave() {
   padding: 0 !important;
   font-size: 0.84rem;
   font-weight: 600;
-  color: #FFFFFF;
+  color: var(--kb-text-primary);
 }
 
 .stock-sync-banner {
-  background: rgba(59, 130, 246, 0.08);
-  border: 1px solid rgba(59, 130, 246, 0.22);
+  background: var(--kb-primary-soft);
+  border: 1px solid var(--kb-blue-border);
   border-radius: 8px;
   padding: 0.75rem 1rem;
 }
@@ -1039,23 +1028,23 @@ async function handleSave() {
 }
 
 .delta-return {
-  background: rgba(16, 185, 129, 0.15);
-  color: #10B981;
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  background: var(--kb-green-bg);
+  color: var(--kb-green-text);
+  border: 1px solid var(--kb-green-border);
 }
 
 .delta-deduct {
-  background: rgba(239, 68, 68, 0.15);
-  color: #EF4444;
-  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: var(--kb-red-bg);
+  color: var(--kb-red-text);
+  border: 1px solid var(--kb-red-border);
 }
 
 .edit-totals-box {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--kb-bg-input-muted);
+  border: 1px solid var(--kb-border-subtle);
   border-radius: 8px;
   padding: 1rem;
 }
@@ -1069,26 +1058,26 @@ async function handleSave() {
 .totals-val-preview {
   font-size: 1rem;
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--kb-text-primary);
   padding: 6px 0;
 }
 
 .highlight-col {
-  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 1px solid var(--kb-border-subtle);
   padding-left: 1rem;
 }
 
 .grand-total-display {
   font-size: 1.25rem;
   font-weight: 800;
-  color: #10B981;
+  color: var(--kb-green-text);
   padding: 4px 0;
 }
 
 .edit-error-banner {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid rgba(239, 68, 68, 0.3);
-  color: #F87171;
+  background: var(--kb-red-bg);
+  border: 1px solid var(--kb-red-border);
+  color: var(--kb-red-text);
   padding: 0.6rem 0.9rem;
   border-radius: 6px;
   font-size: 0.82rem;
