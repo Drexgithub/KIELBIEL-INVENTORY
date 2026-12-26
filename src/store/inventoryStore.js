@@ -233,6 +233,17 @@ export const store = reactive({
       }
     })
 
+    // Units sold per product name, from one pass over the receipts. Searching
+    // every receipt again for each product froze the Suppliers page.
+    const soldByName = new Map()
+    this.receipts.forEach(r => {
+      if (!r.items || !Array.isArray(r.items)) return
+      r.items.forEach(item => {
+        const name = (item.item_desc || '').toLowerCase().trim()
+        soldByName.set(name, (soldByName.get(name) || 0) + (Number(item.quantity) || 0))
+      })
+    })
+
     // 2. Compute metrics for each category
     const list = []
     for (const [key, catObj] of categoryMap.entries()) {
@@ -254,17 +265,15 @@ export const store = reactive({
       let totalSoldUnits = 0
       let soldCost = 0
 
-      this.receipts.forEach(r => {
-        if (!r.items || !Array.isArray(r.items)) return
-        r.items.forEach(item => {
-          const prod = prods.find(p => p.name.toLowerCase().trim() === (item.item_desc || '').toLowerCase().trim())
-          if (prod) {
-            const qty = Number(item.quantity) || 0
-            const unitCost = Number(prod.cost) || 0
-            totalSoldUnits += qty
-            soldCost += qty * unitCost
-          }
-        })
+      // Products sharing a name share their sales, so each name counts once
+      const countedNames = new Set()
+      prods.forEach(p => {
+        const name = (p.name || '').toLowerCase().trim()
+        if (countedNames.has(name)) return
+        countedNames.add(name)
+        const qty = soldByName.get(name) || 0
+        totalSoldUnits += qty
+        soldCost += qty * (Number(p.cost) || 0)
       })
 
       // Purchase orders logged for this supplier/category

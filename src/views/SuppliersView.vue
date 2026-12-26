@@ -841,6 +841,27 @@ const displayedSuppliers = computed(() => {
   const startStr = startDate.value || ''
   const endStr = endDate.value || ''
 
+  // Sales per product name, from one pass over the receipts
+  const salesByName = new Map()
+  store.receipts.forEach(r => {
+    if (!r.items || !Array.isArray(r.items)) return
+    const rYMD = normalizeDateToYMD(r.created_at)
+    if (!rYMD) return
+    const isAfterEnd = isDateFiltered && endStr && rYMD > endStr
+    if (!isAfterEnd && !isInDateRange(rYMD, startStr, endStr)) return
+
+    r.items.forEach(item => {
+      const name = (item.item_desc || '').toLowerCase().trim()
+      const sales = salesByName.get(name) || { inRange: 0, afterEnd: 0 }
+      sales[isAfterEnd ? 'afterEnd' : 'inRange'] += Number(item.quantity) || 0
+      salesByName.set(name, sales)
+    })
+  })
+
+  const purchasesAfterEnd = isDateFiltered && endStr
+    ? store.purchases.filter(pur => normalizeDateToYMD(pur.date) > endStr)
+    : []
+
   return store.categorySuppliers.map(s => {
     let catStock = 0
     let catSoldUnits = 0
@@ -852,37 +873,13 @@ const displayedSuppliers = computed(() => {
       const unitCost = Number(p.cost) || 0
       const pName = (p.name || '').toLowerCase().trim()
 
-      let salesAfterEnd = 0
-      let salesInRange = 0
-      let restocksAfterEnd = 0
+      // 1. Sales from customer receipts
+      const sales = salesByName.get(pName)
+      const salesInRange = sales ? sales.inRange : 0
+      const salesAfterEnd = sales ? sales.afterEnd : 0
 
-      // 1. Calculate sales from customer receipts
-      store.receipts.forEach(r => {
-        if (!r.items || !Array.isArray(r.items)) return
-        const rYMD = normalizeDateToYMD(r.created_at)
-        if (!rYMD) return
-
-        r.items.forEach(item => {
-          if ((item.item_desc || '').toLowerCase().trim() === pName) {
-            const qty = Number(item.quantity) || 0
-            if (isDateFiltered && endStr && rYMD > endStr) {
-              salesAfterEnd += qty
-            } else if (isInDateRange(rYMD, startStr, endStr)) {
-              salesInRange += qty
-            }
-          }
-        })
-      })
-
-      // 2. Calculate restocks after end date if filtered
-      if (isDateFiltered && endStr) {
-        store.purchases.forEach(pur => {
-          const pYMD = normalizeDateToYMD(pur.date)
-          if (pYMD && pYMD > endStr) {
-            restocksAfterEnd += getRestockQtyForProduct(pur, p)
-          }
-        })
-      }
+      // 2. Restocks after the end date, if filtered
+      const restocksAfterEnd = purchasesAfterEnd.reduce((sum, pur) => sum + getRestockQtyForProduct(pur, p), 0)
 
       // In-stock remaining at the end of selected date range
       const calculatedStock = isDateFiltered
