@@ -4,7 +4,7 @@
     <!-- 1. TOP HEADER: TITLE & ACTIONS -->
     <div class="og-page-header">
       <div class="og-page-title-box">
-        <h1 class="og-page-title">Dashboard</h1>
+        <h1 class="og-page-title">{{ greeting }}, {{ store.currentUser.name || ADMIN_NAME }}</h1>
       </div>
 
       <div class="og-header-actions">
@@ -449,8 +449,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
-import { store } from '../store/inventoryStore.js'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { store, ADMIN_NAME } from '../store/inventoryStore.js'
 import {
   ArrowUpRight,
   Printer,
@@ -459,6 +459,18 @@ import {
   ChevronRight,
   ShoppingCart
 } from 'lucide-vue-next'
+
+// Greeting in the page title. Follows the clock live, so it stays right when
+// the Dashboard is left open all day.
+const currentHour = ref(new Date().getHours())
+const greeting = computed(() => {
+  if (currentHour.value < 12) return 'Good morning'
+  return currentHour.value < 18 ? 'Good afternoon' : 'Good evening'
+})
+const greetingTimer = setInterval(() => {
+  currentHour.value = new Date().getHours()
+}, 1000)
+onUnmounted(() => clearInterval(greetingTimer))
 
 const selectedPeriodMonths = ref(6)
 
