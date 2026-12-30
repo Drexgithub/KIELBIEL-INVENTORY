@@ -625,14 +625,7 @@ html, body {
   background: var(--kb-sidebar-card-bg);
   border: 1px solid var(--kb-card-border);
   color: var(--kb-text-primary);
-  cursor: pointer;
-  transition: all 0.2s ease;
   backdrop-filter: blur(10px);
-}
-
-.og-surprise-box:hover {
-  background: var(--kb-card-bg-hover);
-  box-shadow: var(--kb-card-shadow);
 }
 
 .kb-warehouse-icon {

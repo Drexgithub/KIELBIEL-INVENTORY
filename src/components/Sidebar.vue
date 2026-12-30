@@ -98,7 +98,7 @@
 
     <!-- Sidebar Footer: Store Card & Utility Links -->
     <div class="og-sidebar-bottom">
-      <div class="og-surprise-box" @click="showHelp = true" title="System Quick Guide">
+      <div class="og-surprise-box">
         <div class="kb-warehouse-icon">
           <Home style="width: 16px; height: 16px;" />
         </div>
@@ -110,52 +110,15 @@
 
       <div class="kb-sidebar-divider"></div>
 
-      <a href="javascript:void(0)" class="og-nav-item" @click="showHelp = true" title="System Guide">
-        <HelpCircle class="og-nav-icon" />
-        <span>System Guide</span>
-      </a>
-
       <a href="javascript:void(0)" class="og-nav-item" @click="handleLogout" title="Log out">
         <LogOut class="og-nav-icon" />
         <span>Log out</span>
       </a>
     </div>
-
-    <!-- Help Modal -->
-    <Teleport to="body">
-    <div v-if="showHelp" class="modal-overlay" @click.self="showHelp = false">
-      <div class="modal-card">
-        <div class="modal-header">
-          <h3>KIELBIEL CONSUMER Receipt &amp; Inventory Guide</h3>
-          <button class="icon-btn" @click="showHelp = false">
-            <X style="width: 16px; height: 16px;" />
-          </button>
-        </div>
-        <div class="modal-body" style="font-size: 0.88rem; line-height: 1.65; color: var(--kb-text-secondary);">
-          <p style="color: var(--kb-text-primary); font-weight: 700; margin-top: 0;">
-            Welcome to KIELBIEL CONSUMER GOODS TRADING Receipt &amp; Inventory System.
-          </p>
-          <ul style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 10px; margin: 12px 0;">
-            <li><strong style="color: var(--kb-text-primary);">Dashboard:</strong> Visual telemetry showing live revenue vs expense spline curves, category breakdowns, daily calendar navigator, and key KPI cards in Philippine Peso (₱).</li>
-            <li><strong style="color: var(--kb-text-primary);">Receipts:</strong> Comprehensive receipts ledger auditing all sales transactions, payment methods, and live database sync.</li>
-            <li><strong style="color: var(--kb-text-primary);">Create Receipt:</strong> High-speed sales entry with real-time barcode/item search, cart calculation, and instant A4 official receipt printing.</li>
-            <li><strong style="color: var(--kb-text-primary);">Customers:</strong> Customer directory with tiering (VIP, Wholesale, Regular) and spending history.</li>
-            <li><strong style="color: var(--kb-text-primary);">Products:</strong> Product inventory catalog with live stock tracking, stock replenishment (Add Stock), and costing.</li>
-            <li><strong style="color: var(--kb-text-primary);">Categories:</strong> Departmental category lines and product segmentation.</li>
-            <li><strong style="color: var(--kb-text-primary);">Suppliers:</strong> Supplier accounts, replenishment purchase orders, and expenditure analytics.</li>
-          </ul>
-        </div>
-        <div class="modal-footer">
-          <button class="btn btn-primary" @click="showHelp = false">Close Guide</button>
-        </div>
-      </div>
-    </div>
-    </Teleport>
   </aside>
 </template>
 
 <script setup>
-import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { store } from '../store/inventoryStore.js'
 import {
@@ -168,9 +131,7 @@ import {
   Truck,
   BarChart3,
   Home,
-  HelpCircle,
-  LogOut,
-  X
+  LogOut
 } from 'lucide-vue-next'
 
 defineProps({
@@ -184,7 +145,6 @@ defineEmits(['close-mobile'])
 
 const route = useRoute()
 const router = useRouter()
-const showHelp = ref(false)
 
 function handleLogout() {
   store.logout()
