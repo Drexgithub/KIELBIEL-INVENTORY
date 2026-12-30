@@ -195,10 +195,10 @@
             </div>
 
             <!-- ITEMS TABLE -->
-            <div class="table-responsive" style="border: 1px solid var(--kb-border-subtle); border-radius: 8px; background: var(--kb-bg-input-muted);">
+            <div class="table-responsive edit-items-table">
               <table class="table" style="margin: 0; font-size: 0.84rem;">
                 <thead>
-                  <tr style="background: var(--kb-bg-input-muted);">
+                  <tr>
                     <th style="width: 44%;">Product / Item Description</th>
                     <th style="width: 18%; text-align: right;">Unit Price (₱)</th>
                     <th style="width: 18%; text-align: center;">Quantity</th>
@@ -217,9 +217,6 @@
                         placeholder="Item name / description"
                         required 
                       />
-                      <div v-if="getStockPreview(item.item_desc)" class="stock-pill-indicator">
-                        <span>Current Stock: {{ getStockPreview(item.item_desc).quantity }}</span>
-                      </div>
                     </td>
 
                     <!-- Unit Price -->
@@ -230,6 +227,7 @@
                         min="0" 
                         v-model.number="item.unit_price" 
                         class="form-input table-inline-input text-right"
+                        placeholder="0.00"
                         @input="recalcLine(item)"
                         required
                       />
@@ -285,20 +283,11 @@
 
           </div>
 
-          <!-- REAL-TIME STOCK DELTA SUMMARY BANNER -->
-          <div class="stock-sync-banner">
-            <div style="display: flex; align-items: flex-start; gap: 0.6rem;">
-              <RefreshCw style="width: 16px; height: 16px; color: var(--kb-nav-active-text); margin-top: 2px; flex-shrink: 0;" />
-              <div style="font-size: 0.8rem; line-height: 1.45;">
-                <strong style="color: var(--kb-nav-active-text);">Automatic Inventory Stock Sync:</strong>
-                <span style="color: var(--kb-text-secondary);"> Saving changes will automatically return stock to inventory for decreased quantities/removed items, and deduct stock for increased quantities/new items.</span>
-                <div v-if="stockDeltas.length > 0" class="deltas-list">
-                  <span v-for="(d, i) in stockDeltas" :key="i" class="delta-tag" :class="d.delta > 0 ? 'delta-return' : 'delta-deduct'">
-                    {{ d.name }}: {{ d.delta > 0 ? `+${d.delta} returning to stock` : `${d.delta} deducting from stock` }}
-                  </span>
-                </div>
-              </div>
-            </div>
+          <!-- Stock changes this edit will make, only shown when there are any -->
+          <div v-if="stockDeltas.length > 0" class="deltas-list">
+            <span v-for="(d, i) in stockDeltas" :key="i" class="delta-tag" :class="d.delta > 0 ? 'delta-return' : 'delta-deduct'">
+              {{ d.name }}: {{ d.delta > 0 ? `+${d.delta} returning to stock` : `${d.delta} deducting from stock` }}
+            </span>
           </div>
 
           <!-- FINANCIAL TOTALS BREAKDOWN -->
@@ -332,7 +321,7 @@
               />
             </div>
 
-            <div class="totals-col highlight-col">
+            <div class="totals-col">
               <label class="form-label" style="color: var(--kb-green-text);">New Grand Total</label>
               <div class="grand-total-display">
                 ₱{{ Number(computedGrandTotal).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}
@@ -379,7 +368,6 @@ import {
   X,
   Trash2,
   Package,
-  RefreshCw,
   Save,
   AlertCircle,
   Search,
@@ -511,10 +499,6 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('click', handleClickOutside)
 })
-
-function getStockPreview(desc) {
-  return store.findProductByItemDesc(desc)
-}
 
 function recalcLine(item) {
   const q = Math.max(1, parseInt(item.quantity, 10) || 1)
@@ -679,16 +663,28 @@ async function handleSave() {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
-  background: var(--kb-bg-input-muted);
-  border: 1px solid var(--kb-border-subtle);
-  padding: 1rem;
-  border-radius: 8px;
 }
 
 @media (max-width: 768px) {
   .receipt-edit-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+/* The list sits directly on the window, lined up with the fields above it */
+.edit-items-table,
+.edit-items-table .table th {
+  background: transparent !important;
+}
+
+.edit-items-table .table th:first-child,
+.edit-items-table .table td:first-child {
+  padding-left: 0;
+}
+
+.edit-items-table .table th:last-child,
+.edit-items-table .table td:last-child {
+  padding-right: 0;
 }
 
 .form-group {
@@ -950,23 +946,39 @@ async function handleSave() {
 }
 
 /* Table inline inputs */
-.table-inline-input {
+/* Plain text until you point at it or type in it, then a line shows under it.
+   The extra class is needed to beat the site-wide field border. */
+.edit-items-table .table-inline-input {
   height: 32px !important;
   font-size: 0.82rem !important;
-  padding: 4px 8px !important;
-  background: var(--kb-bg-input) !important;
-  border-color: var(--kb-border-subtle) !important;
+  padding: 4px 0 !important;
+  background: transparent !important;
+  border: solid transparent !important;
+  border-width: 2px 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
 }
 
-.table-inline-input:focus {
-  border-color: var(--kb-primary) !important;
-  background: var(--kb-surface-elevated) !important;
+.edit-items-table .table-inline-input:hover {
+  border-bottom-color: var(--kb-border-input) !important;
 }
 
-.stock-pill-indicator {
-  font-size: 0.7rem;
-  color: var(--kb-text-secondary);
-  margin-top: 3px;
+.edit-items-table .table-inline-input:focus {
+  border-color: transparent transparent var(--kb-primary) !important;
+  box-shadow: none !important;
+}
+
+/* The hidden up/down arrows would push prices out of line with the heading */
+.edit-items-table .table-inline-input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.edit-items-table .table-inline-input::-webkit-inner-spin-button,
+.edit-items-table .table-inline-input::-webkit-outer-spin-button {
+  appearance: none;
+  -webkit-appearance: none;
+  margin: 0;
 }
 
 .qty-stepper-wrap {
@@ -976,6 +988,14 @@ async function handleSave() {
   border-radius: 6px;
   overflow: hidden;
   background: var(--kb-bg-input);
+}
+
+.qty-stepper-wrap .qty-input:focus {
+  box-shadow: none !important;
+}
+
+.qty-stepper-wrap:has(.qty-input:focus) {
+  border-color: var(--kb-primary);
 }
 
 .qty-btn {
@@ -994,11 +1014,14 @@ async function handleSave() {
   cursor: not-allowed;
 }
 
-.qty-input {
+/* The extra class is needed to beat the site-wide number field border */
+.qty-stepper-wrap .qty-input {
   width: 50px !important;
   height: 30px !important;
   text-align: center;
   border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
   background: transparent !important;
   padding: 0 !important;
   font-size: 0.84rem;
@@ -1006,18 +1029,10 @@ async function handleSave() {
   color: var(--kb-text-primary);
 }
 
-.stock-sync-banner {
-  background: var(--kb-primary-soft);
-  border: 1px solid var(--kb-blue-border);
-  border-radius: 8px;
-  padding: 0.75rem 1rem;
-}
-
 .deltas-list {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-top: 0.5rem;
 }
 
 .delta-tag {
@@ -1043,10 +1058,6 @@ async function handleSave() {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 1rem;
-  background: var(--kb-bg-input-muted);
-  border: 1px solid var(--kb-border-subtle);
-  border-radius: 8px;
-  padding: 1rem;
 }
 
 .totals-col {
@@ -1060,11 +1071,6 @@ async function handleSave() {
   font-weight: 700;
   color: var(--kb-text-primary);
   padding: 6px 0;
-}
-
-.highlight-col {
-  border-left: 1px solid var(--kb-border-subtle);
-  padding-left: 1rem;
 }
 
 .grand-total-display {

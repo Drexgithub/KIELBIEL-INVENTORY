@@ -67,22 +67,10 @@
         </div>
       </div>
 
-      <!-- Action Buttons (Hidden on Print) -->
-      <div class="modal-footer no-print-controls" style="margin-top: 1.5rem; justify-content: center; gap: 1rem; flex-wrap: wrap;">
-        <button class="btn btn-outline" @click="store.closeReceipt">
-          <X style="width: 16px; height: 16px;" /> Close
-        </button>
-        <button class="btn btn-primary" @click="printReceipt">
-          <Printer style="width: 16px; height: 16px;" /> Print Full A4 Receipt
-        </button>
-        <button class="btn btn-outline" style="color: #3B82F6; border-color: rgba(59, 130, 246, 0.4);" @click="editReceiptFromModal">
-          <Edit3 style="width: 16px; height: 16px;" /> Edit Receipt
-        </button>
-        <button class="btn btn-mint" @click="goToReceipts">
-          <ArrowRight style="width: 16px; height: 16px;" /> View in Receipts Ledger
-        </button>
-        <button class="btn btn-outline" style="color: #EF4444; border-color: rgba(239, 68, 68, 0.4);" @click="deleteFromModal" :disabled="isDeletingModal">
-          <Trash2 style="width: 16px; height: 16px;" /> {{ isDeletingModal ? 'Deleting...' : 'Delete Receipt' }}
+      <!-- Hidden on print. Click outside the receipt or press Esc to close it. -->
+      <div class="modal-footer no-print-controls" style="margin-top: 1.5rem; justify-content: center;">
+        <button type="button" class="rc-print" @click="printReceipt">
+          <Printer style="width: 16px; height: 16px;" /> Print
         </button>
       </div>
 
@@ -92,39 +80,8 @@
 
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
-import { useRouter } from 'vue-router'
 import { store } from '../store/inventoryStore.js'
-import { Printer, X, ArrowRight, Trash2, Edit3 } from 'lucide-vue-next'
-
-const router = useRouter()
-const isDeletingModal = ref(false)
-
-function editReceiptFromModal() {
-  const currentRec = receipt.value
-  store.closeReceipt()
-  store.openEditReceipt(currentRec)
-}
-
-function goToReceipts() {
-  store.closeReceipt()
-  router.push('/receipts')
-}
-
-async function deleteFromModal() {
-  if (!receipt.value?.receipt_no || isDeletingModal.value) return
-  const recNo = receipt.value.receipt_no
-  if (confirm(`Are you sure you want to delete receipt ${recNo}?`)) {
-    isDeletingModal.value = true
-    try {
-      await store.deleteReceipt(recNo)
-      store.closeReceipt()
-    } catch (err) {
-      alert('Failed to delete receipt: ' + (err.message || err))
-    } finally {
-      isDeletingModal.value = false
-    }
-  }
-}
+import { Printer } from 'lucide-vue-next'
 
 const receipt = computed(() => store.activeReceiptModal || {})
 
@@ -217,11 +174,17 @@ function resetPrint() {
   el.querySelectorAll('.rc-new-page').forEach(row => row.classList.remove('rc-new-page'))
 }
 
+function closeOnEsc(event) {
+  if (event.key === 'Escape' && store.activeReceiptModal) store.closeReceipt()
+}
+
 onMounted(() => {
+  window.addEventListener('keydown', closeOnEsc)
   window.addEventListener('beforeprint', preparePrint)
   window.addEventListener('afterprint', resetPrint)
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('keydown', closeOnEsc)
   window.removeEventListener('beforeprint', preparePrint)
   window.removeEventListener('afterprint', resetPrint)
 })
@@ -241,6 +204,32 @@ onBeforeUnmount(() => {
   border: 1px solid #e5e7eb;
   border-radius: var(--radius-lg);
   box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.7);
+}
+
+/* Black line on white, in both themes */
+.rc-print {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 140px;
+  height: 42px;
+  padding: 0 24px;
+  background: #fff;
+  border: 1.5px solid #111;
+  border-radius: 999px;
+  color: #111;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.rc-print:hover {
+  background: #f2f2f2;
+}
+
+.rc-print:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
 }
 
 .rc-sheet {
