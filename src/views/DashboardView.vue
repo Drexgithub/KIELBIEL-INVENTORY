@@ -76,13 +76,13 @@
       </div>
     </section>
 
-    <!-- 3. DATE CALENDAR & DAILY REVENUE / EXPENSES NAVIGATOR CARD -->
-    <section class="og-card" style="margin-bottom: 20px;">
+    <!-- 3. DATE CALENDAR & DAILY REVENUE / EXPENSES (no outer card) -->
+    <section>
       <div class="og-card-header" style="flex-wrap: wrap; gap: 1rem;">
         <div>
           <div style="display: flex; align-items: center; gap: 8px;">
             <Calendar style="width: 20px; height: 20px; color: var(--kb-nav-active-text);" />
-            <h2 class="og-card-title">Daily Financial Telemetry Calendar</h2>
+            <h2 class="og-card-title">Daily Cash Flow</h2>
           </div>
         </div>
 
@@ -103,140 +103,42 @@
           <button class="btn-dark btn-sm" @click="navigateDay(1)" title="Next Day">
             Next Day <ChevronRight style="width: 14px; height: 14px;" />
           </button>
-
-          <button 
-            class="btn-dark btn-sm" 
-            @click="jumpToLatestActivity" 
-            title="Jump to latest date with recorded sales (Oct 20, 2026)"
-            style="border-color: var(--kb-blue-border); color: var(--kb-nav-active-text);"
-          >
-            Latest Sales Day (Oct 20)
-          </button>
-
-          <button 
-            class="btn-dark btn-sm" 
-            @click="jumpToToday" 
-            title="Jump to Today's date"
-          >
-            Today
-          </button>
         </div>
       </div>
 
-      <!-- Selected Day Telemetry Stats Grid (4 Mini Cards) -->
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
-        
-        <!-- Day Revenue -->
-        <div style="background: var(--og-bg-input); padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid var(--og-border-subtle);">
-          <div style="font-size: 0.76rem; color: var(--og-text-secondary); font-weight: 500; display: flex; align-items: center; justify-content: space-between;">
-            <span>Daily Total Revenue</span>
-          </div>
-          <div style="font-size: 1.45rem; font-weight: 800; color: var(--kb-text-primary); margin: 4px 0;">
-            ₱{{ Number(selectedDayRevenue).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
-          </div>
-          <div style="font-size: 0.72rem; color: var(--og-text-muted);">
-            {{ selectedDayReceipts.length }} customer order(s) on {{ formatDisplayDate(selectedDay) }}
-          </div>
+      <!-- Selected day totals -->
+      <div class="og-stat-grid">
+        <div class="og-stat-card">
+          <div class="og-stat-header"><span>Daily Total Revenue</span></div>
+          <div class="og-stat-value">₱{{ Number(selectedDayRevenue).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</div>
+          <div class="og-stat-trend"><span class="og-stat-trend-sub">{{ selectedDayReceipts.length }} customer order(s) on {{ formatDisplayDate(selectedDay) }}</span></div>
         </div>
-
-        <!-- Day Expenses / COGS -->
-        <div style="background: var(--og-bg-input); padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid var(--og-border-subtle);">
-          <div style="font-size: 0.76rem; color: var(--og-text-secondary); font-weight: 500; display: flex; align-items: center; justify-content: space-between;">
-            <span>Daily Total Expenses (COGS)</span>
-          </div>
-          <div style="font-size: 1.45rem; font-weight: 800; color: var(--kb-red-text); margin: 4px 0;">
-            ₱{{ Number(selectedDayCogs).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
-          </div>
-          <div style="font-size: 0.72rem; color: var(--og-text-muted);">
-            Capital cost of items sold on this day
-          </div>
+        <div class="og-stat-card">
+          <div class="og-stat-header"><span>Daily Total Expenses (COGS)</span></div>
+          <div class="og-stat-value" style="color: var(--kb-red-text);">₱{{ Number(selectedDayCogs).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</div>
+          <div class="og-stat-trend"><span class="og-stat-trend-sub">Capital cost of items sold on this day</span></div>
         </div>
-
-        <!-- Day Net Profit -->
-        <div style="background: var(--og-bg-input); padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid var(--og-border-subtle);">
-          <div style="font-size: 0.76rem; color: var(--og-text-secondary); font-weight: 500; display: flex; align-items: center; justify-content: space-between;">
-            <span>Daily Net Profit</span>
-          </div>
-          <div style="font-size: 1.45rem; font-weight: 800; color: var(--kb-green-text); margin: 4px 0;">
-            ₱{{ Number(selectedDayNetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}
-          </div>
-          <div style="font-size: 0.72rem; color: var(--og-text-muted);">
-            Daily profit margin: {{ selectedDayMargin }}%
-          </div>
+        <div class="og-stat-card">
+          <div class="og-stat-header"><span>Daily Net Profit</span></div>
+          <div class="og-stat-value" style="color: var(--kb-green-text);">₱{{ Number(selectedDayNetProfit).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }}</div>
+          <div class="og-stat-trend"><span class="og-stat-trend-sub">Daily profit margin: {{ selectedDayMargin }}%</span></div>
         </div>
-
-        <!-- Day Receipts & Average Ticket -->
-        <div style="background: var(--og-bg-input); padding: 1rem 1.25rem; border-radius: 12px; border: 1px solid var(--og-border-subtle);">
-          <div style="font-size: 0.76rem; color: var(--og-text-secondary); font-weight: 500; display: flex; align-items: center; justify-content: space-between;">
-            <span>Receipts & Average Ticket</span>
-          </div>
-          <div style="font-size: 1.45rem; font-weight: 800; color: var(--kb-text-primary); margin: 4px 0;">
-            {{ selectedDayReceipts.length }} <span style="font-size: 0.85rem; font-weight: 600; color: var(--og-text-secondary);">receipts</span>
-          </div>
-          <div style="font-size: 0.72rem; color: var(--og-text-muted);">
-            Avg ticket: ₱{{ Number(selectedDayAvgTicket).toLocaleString('en-US', { minimumFractionDigits: 2 }) }} / sale
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Selected Day Itemized Receipts Table (Collapsible or visible if receipts exist) -->
-      <div v-if="selectedDayReceipts.length" style="margin-top: 1.25rem; border-top: 1px solid var(--og-border-subtle); padding-top: 1rem;">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-          <span style="font-size: 0.82rem; font-weight: 700; color: var(--kb-text-primary);">
-            Receipts issued on {{ formatDisplayDate(selectedDay) }} ({{ selectedDayReceipts.length }})
-          </span>
-          <router-link to="/receipts" class="btn-dark btn-sm" style="font-size: 0.72rem;">
-            Open Receipts Ledger →
-          </router-link>
-        </div>
-
-        <div class="table-responsive">
-          <table class="table">
-            <thead>
-              <tr>
-                <th>Receipt #</th>
-                <th>Time</th>
-                <th>Customer</th>
-                <th>Cashier</th>
-                <th>Payment</th>
-                <th>Grand Total (₱)</th>
-                <th>Status</th>
-                <th style="text-align: right;">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="r in selectedDayReceipts" :key="r.receipt_no">
-                <td><strong style="color: var(--kb-nav-active-text); ">{{ r.receipt_no }}</strong></td>
-                <td style="color: var(--og-text-secondary); font-size: 0.8rem;">{{ formatTime(r.created_at) }}</td>
-                <td style="color: var(--kb-text-primary); font-weight: 600;">{{ r.customer_name }}</td>
-                <td style="color: var(--og-text-secondary); font-size: 0.8rem;">{{ r.cashier_name }}</td>
-                <td><span class="user-pill">{{ r.payment_method }}</span></td>
-                <td><strong style="color: var(--kb-green-text);">₱{{ Number(r.grand_total).toLocaleString('en-US', { minimumFractionDigits: 2 }) }}</strong></td>
-                <td><span class="status-badge status-completed">Paid</span></td>
-                <td style="text-align: right;">
-                  <button class="icon-btn" style="width: 28px; height: 28px;" title="Print Receipt" @click="store.openReceipt(r)">
-                    <Printer style="width: 14px; height: 14px; color: var(--kb-nav-active-text);" />
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div class="og-stat-card">
+          <div class="og-stat-header"><span>Receipts & Average Ticket</span></div>
+          <div class="og-stat-value">{{ selectedDayReceipts.length }} <span style="font-size: 0.85rem; font-weight: 600; letter-spacing: 0; color: var(--og-text-secondary);">receipts</span></div>
+          <div class="og-stat-trend"><span class="og-stat-trend-sub">Avg ticket: ₱{{ Number(selectedDayAvgTicket).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) }} / sale</span></div>
         </div>
       </div>
 
       <!-- Empty State for days without recorded transactions -->
-      <div v-else style="margin-top: 1.25rem; padding: 2rem 1rem; text-align: center; background: var(--kb-bg-input-muted); border-radius: 8px; border: 1px dashed var(--og-border-subtle);">
+      <div v-if="!selectedDayReceipts.length" class="og-card" style="margin-bottom: 24px; padding: 2rem 1rem; text-align: center;">
         <Calendar style="width: 36px; height: 36px; color: var(--og-text-muted); opacity: 0.5; margin-bottom: 0.5rem;" />
         <div style="font-size: 0.88rem; color: var(--kb-text-primary); font-weight: 600;">
           No transactions registered on {{ formatDisplayDate(selectedDay) }}.
         </div>
         <div style="font-size: 0.78rem; color: var(--og-text-secondary); margin-top: 4px;">
-          Select a date with store activity using the calendar picker, or click below:
+          Pick another date above to see its sales.
         </div>
-        <button class="btn btn-primary btn-sm" style="margin-top: 0.75rem;" @click="jumpToLatestActivity">
-          Jump to Latest Sales Date (October 20, 2026)
-        </button>
       </div>
     </section>
 
@@ -449,7 +351,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { store, ADMIN_NAME } from '../store/inventoryStore.js'
 import {
   ArrowUpRight,
@@ -469,13 +371,30 @@ const greeting = computed(() => {
 })
 const greetingTimer = setInterval(() => {
   currentHour.value = new Date().getHours()
+  followToday()
 }, 1000)
 onUnmounted(() => clearInterval(greetingTimer))
 
 const selectedPeriodMonths = ref(6)
 
-// Initialize day navigator to latest active sales date in database (2026-10-20)
-const selectedDay = ref('2026-10-20')
+// The day shown starts on today. If the Dashboard is still open at midnight it
+// moves to the new day, unless another day is being looked at.
+const today = ref(getTodayKey())
+const selectedDay = ref(today.value)
+
+function getTodayKey() {
+  const now = new Date()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${m}-${day}`
+}
+
+function followToday() {
+  const newToday = getTodayKey()
+  if (newToday === today.value) return
+  if (selectedDay.value === today.value) selectedDay.value = newToday
+  today.value = newToday
+}
 
 onMounted(async () => {
   await store.loadAllFromSupabase()
@@ -580,24 +499,12 @@ const selectedDayAvgTicket = computed(() => {
 })
 
 function navigateDay(direction) {
-  const parts = selectedDay.value.split('-').map(Number)
+  const parts = (selectedDay.value || getTodayKey()).split('-').map(Number)
   const d = new Date(parts[0], parts[1] - 1, parts[2])
   d.setDate(d.getDate() + direction)
   const y = d.getFullYear()
   const m = String(d.getMonth() + 1).padStart(2, '0')
   const day = String(d.getDate()).padStart(2, '0')
-  selectedDay.value = `${y}-${m}-${day}`
-}
-
-function jumpToLatestActivity() {
-  selectedDay.value = '2026-10-20'
-}
-
-function jumpToToday() {
-  const now = new Date()
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const day = String(now.getDate()).padStart(2, '0')
   selectedDay.value = `${y}-${m}-${day}`
 }
 
@@ -608,17 +515,10 @@ function formatDisplayDate(dateStr) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
-function formatTime(createdAtStr) {
-  if (!createdAtStr) return 'Recent'
-  const d = new Date(createdAtStr)
-  if (isNaN(d.getTime())) return createdAtStr
-  return d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
-}
-
 // ============================================================================
 // 3. DYNAMIC REAL-TIME MONTHLY GRAPH TELEMETRY
 // ============================================================================
-// Generates the past N months window ending at current/latest month (October 2026)
+// The past N months, always ending with the current month
 const monthlyTelemetry = computed(() => {
   const costMap = new Map()
   store.products.forEach(p => costMap.set(p.name.toLowerCase().trim(), Number(p.cost) || 0))
@@ -647,9 +547,9 @@ const monthlyTelemetry = computed(() => {
   // Window of past months
   const count = selectedPeriodMonths.value || 6
   const list = []
-  const baseDate = new Date(2026, 9, 1) // Oct 2026
+  const [thisYear, thisMonth] = today.value.split('-').map(Number)
   for (let i = count - 1; i >= 0; i--) {
-    const cur = new Date(baseDate.getFullYear(), baseDate.getMonth() - i, 1)
+    const cur = new Date(thisYear, thisMonth - 1 - i, 1)
     const mKey = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}`
     const entry = map[mKey] || { revenue: 0, cogs: 0, count: 0 }
     const monthShort = cur.toLocaleDateString('en-US', { month: 'short' })
@@ -689,7 +589,11 @@ const chartYLabels = computed(() => {
   ]
 })
 
-const activePointIdx = ref(5) // default to latest month (October)
+// The highlighted month: the current one, until another is clicked
+const activePointIdx = ref(selectedPeriodMonths.value - 1)
+watch(selectedPeriodMonths, count => {
+  activePointIdx.value = count - 1
+})
 
 const chartPoints = computed(() => {
   const months = monthlyTelemetry.value
