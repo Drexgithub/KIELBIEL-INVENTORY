@@ -58,8 +58,7 @@
       </div>
 
       <footer class="brand-footer">
-        <ShieldCheck style="width: 16px; height: 16px; flex-shrink: 0;" />
-        <span>Secured with 256-bit encryption &nbsp;·&nbsp; © 2026 KIEL BIEL CONSUMER GOODS TRADING</span>
+        <span>© 2026 KIEL BIEL CONSUMER GOODS TRADING</span>
       </footer>
     </div>
 
@@ -270,7 +269,6 @@ import {
   X,
   Check,
   ArrowRight,
-  ShieldCheck,
   TrendingUp,
   Sun,
   Moon
